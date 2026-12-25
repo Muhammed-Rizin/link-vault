@@ -100,7 +100,7 @@ export function Header({ userEmail, userAvatarUrl, name }: Account & { name?: st
               </button>
             </ActionTooltip>
           )}
-          <ThemeToggle />
+          <ThemeToggle variant="compact" />
           <ActionTooltip>
             <Link
               href="/profile"

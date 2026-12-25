@@ -8,7 +8,7 @@ Link Vault keeps a personal collection of URLs. A saved link has a destination, 
 2. A visitor at `/` gets `LandingPage`. Its search, filters and sample save action operate on examples held in component state. They do not create records in a personal vault.
 3. A signed-in visitor at `/` or `/links` gets `VaultDashboardPage`. Visiting `/profile` opens `ProfilePage`. The protected pages redirect visitors without a session to `/login`.
 
-[Account lookup](../src/app/(vault)/account.ts) | [Home route](../src/app/(vault)/page.tsx) | [LandingPage](../src/features/landing/components/LandingPage.tsx)
+[Account lookup](<../src/app/(vault)/account.ts>) | [Home route](<../src/app/(vault)/page.tsx>) | [LandingPage](../src/features/landing/components/LandingPage.tsx)
 
 ## 2. Create an account or sign in
 
@@ -27,7 +27,7 @@ Link Vault keeps a personal collection of URLs. A saved link has a destination, 
 4. `Sidebar`, `Header` and `VaultLinkForm` belong to the shared layout. Switching between Links and Profile keeps the collection and navigation state mounted. Changing the route clears open details, delete confirmation, the link form and the mobile category picker.
 5. `VaultLoading` provides route loading feedback. `VaultGrid` uses `BreadcrumbSkeleton` and `LinkSkeletons` during view initialization. Loading saved links does not call the enrichment API for each record.
 
-[VaultLayout](../src/app/(vault)/layout.tsx) | [VaultProvider](../src/features/vault/context/VaultContext.tsx) | [Database service](../src/features/vault/services/vault.db.service.ts)
+[VaultLayout](<../src/app/(vault)/layout.tsx>) | [VaultProvider](../src/features/vault/context/VaultContext.tsx) | [Database service](../src/features/vault/services/vault.db.service.ts)
 
 ## 4. Find links and switch categories
 
@@ -111,12 +111,12 @@ For example, paste `https://github.com/microsoft/markitdown`. On a successful re
 
 ## Storage and configuration
 
-| Location | Purpose |
-| --- | --- |
-| Supabase Auth | Account, session, identity providers and user metadata |
-| `vault_links` | User-owned links, positions, URLs, categories, summaries, preview URLs and YouTube IDs |
-| `user_ai_configs` | Optional provider configuration, model, key and active state |
-| Browser storage | View preference and a compatibility cache for covers, keyed by link and checked against the current URL |
+| Location          | Purpose                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------- |
+| Supabase Auth     | Account, session, identity providers and user metadata                                                  |
+| `vault_links`     | User-owned links, positions, URLs, categories, summaries, preview URLs and YouTube IDs                  |
+| `user_ai_configs` | Optional provider configuration, model, key and active state                                            |
+| Browser storage   | View preference and a compatibility cache for covers, keyed by link and checked against the current URL |
 
 The database must provide the columns used by the [link service](../src/features/vault/services/vault.db.service.ts) and enforce ownership with row-level security. The account settings service expects `id`, `user_id`, `provider_id`, `model_id`, `api_key`, `is_active` and `created_at` in `user_ai_configs`. Its activation queries rely on the database restricting updates to the current user's rows.
 

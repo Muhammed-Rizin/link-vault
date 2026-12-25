@@ -78,7 +78,7 @@ export function LandingPage({ isLoggedIn }: { isLoggedIn: boolean }) {
         .includes(query.toLowerCase().trim()),
   );
   return (
-    <div className="landing-page min-h-dvh">
+    <div id="top" className="landing-page min-h-dvh">
       <AuthModal
         isOpen={!!auth}
         defaultMode={auth ?? "login"}
@@ -87,15 +87,15 @@ export function LandingPage({ isLoggedIn }: { isLoggedIn: boolean }) {
         }}
       />
       <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-9 xl:px-14">
-        <header className="flex items-center h-16 gap-3 text-sm">
-          <span className="flex gap-2 items-center font-semibold text-lg mr-auto">
+        <header className="flex items-center h-16 gap-2 sm:gap-3 text-sm">
+          <span className="flex gap-1.5 items-center font-semibold text-base sm:text-lg mr-auto whitespace-nowrap">
             <Bookmark size={20} className="text-primary fill-primary" />
             Link Vault
           </span>
           <a className="hidden sm:inline mr-4 hover:text-primary" href="#how">
             How it works
           </a>
-          <ThemeToggle variant="binary" />
+          <ThemeToggle variant="compact" />
           <button className="font-medium h-10" onClick={() => enter("login")}>
             Sign in
           </button>
@@ -409,15 +409,39 @@ export function LandingPage({ isLoggedIn }: { isLoggedIn: boolean }) {
           </motion.section>
         </main>
       </div>
-      <footer className="border-t bg-card text-foreground">
-        <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-9 xl:px-14 flex flex-wrap gap-6 items-center justify-between py-12">
-          <h2 className="text-3xl font-medium tracking-tight">What are you saving first?</h2>
-          <button
-            className="rounded-md h-10 bg-primary text-primary-foreground text-sm px-4"
-            onClick={() => enter("signup")}
-          >
-            Create your vault
-          </button>
+      <footer className="border-t bg-background text-sm text-muted-foreground">
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-x-2 gap-y-2 px-4 text-xs sm:text-sm sm:px-5 py-5 sm:px-9 sm:py-6 xl:px-14">
+          <p>
+            Built by{" "}
+            <a
+              href="https://muhammedrizin.in/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-10 items-center font-semibold text-foreground underline-offset-4 hover:underline"
+            >
+              Rizin
+            </a>
+          </p>
+          <nav aria-label="Footer" className="flex items-center gap-2 sm:gap-6">
+            <a
+              href="#how"
+              className="hidden h-10 items-center hover:text-foreground sm:inline-flex"
+            >
+              How it works
+            </a>
+            <a
+              className="inline-flex h-10 items-center gap-1.5 hover:text-foreground"
+              href="https://github.com/Muhammed-Rizin/link-vault"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span className="grid place-items-center text-base">
+                <SiteIcon domain="github.com" />
+              </span>
+              GitHub <ArrowUpRight size={14} />
+            </a>
+            <ThemeToggle variant="compact" />
+          </nav>
         </div>
       </footer>
     </div>

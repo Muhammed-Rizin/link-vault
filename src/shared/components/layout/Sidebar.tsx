@@ -32,7 +32,7 @@ function Categories({ mobile = false }: { mobile?: boolean }) {
         aria-current={active}
         title={name}
         onClick={() => vault.setActiveCategory(name)}
-        className="vault-category flex w-full items-center gap-3 px-3 h-11 lg:h-9 rounded-md text-sm hover:bg-muted aria-[current=true]:bg-accent aria-[current=true]:text-primary aria-[current=true]:font-medium"
+        className="vault-category flex w-full items-center gap-3 px-3 h-11 lg:h-9 rounded-md text-sm hover:bg-muted aria-[current=true]:bg-secondary aria-[current=true]:text-primary aria-[current=true]:font-medium"
       >
         <Icon size={16} className="shrink-0" />
         <span className="truncate">{name === "All" ? "All links" : name}</span>

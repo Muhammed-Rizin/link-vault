@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Professional research link vault with status tracking.",
     start_url: "/",
     display: "standalone",
-    background_color: "#0b0d10",
-    theme_color: "#27272a",
+    background_color: "#000000",
+    theme_color: "#000000",
     orientation: "portrait",
     icons: [
       {
