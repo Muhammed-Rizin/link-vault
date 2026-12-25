@@ -1,3 +1,4 @@
+import { VaultLogo } from "@/shared/components/ui/VaultLogo";
 import Link from "next/link";
 import { Bookmark, ArrowLeft, Paperclip } from "lucide-react";
 import { SiteIcon } from "@/shared/components/ui/SiteIcon";
@@ -8,7 +9,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     <div className="min-h-dvh flex flex-col mx-auto w-full max-w-[1280px] px-5 sm:px-9 xl:px-14">
       <header className="flex items-center gap-4 py-5">
         <Link className="flex items-center gap-2 text-lg font-semibold mr-auto" href="/">
-          <Bookmark size={20} className="fill-primary text-primary" />
+          <VaultLogo />
           Link Vault
         </Link>
         <ThemeToggle variant="binary" />

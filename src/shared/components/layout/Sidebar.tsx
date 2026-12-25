@@ -1,9 +1,10 @@
 "use client";
 
+import { VaultLogo } from "@/shared/components/ui/VaultLogo";
 import { ActionTooltip } from "@/shared/components/ui/ActionTooltip";
 import { useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Bookmark, Folder, PanelLeft, Plus, Search, Library, FolderOpen } from "lucide-react";
+import { Folder, PanelLeft, Plus, Search, Library, FolderOpen } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/shared/components/ui/dialog";
 import { useVault } from "@/features/vault/context/VaultContext";
 
@@ -101,7 +102,7 @@ export function Sidebar(props: Account) {
         <div className="flex items-center justify-between h-14 px-1 shrink-0">
           {!collapsedSidebar && (
             <span className="flex items-center gap-2 font-semibold">
-              <Bookmark className="size-5 fill-primary text-primary" />
+              <VaultLogo />
               Link Vault
             </span>
           )}

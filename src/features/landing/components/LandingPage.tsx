@@ -1,5 +1,6 @@
 "use client";
 
+import { VaultLogo } from "@/shared/components/ui/VaultLogo";
 import { useState, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { Minus, Paperclip } from "lucide-react";
@@ -89,7 +90,7 @@ export function LandingPage({ isLoggedIn }: { isLoggedIn: boolean }) {
       <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-9 xl:px-14">
         <header className="flex items-center h-16 gap-2 sm:gap-3 text-sm">
           <span className="flex gap-1.5 items-center font-semibold text-base sm:text-lg mr-auto whitespace-nowrap">
-            <Bookmark size={20} className="text-primary fill-primary" />
+            <VaultLogo />
             Link Vault
           </span>
           <a className="hidden sm:inline mr-4 hover:text-primary" href="#how">

@@ -23,10 +23,6 @@ export const metadata: Metadata = {
   title: "Link Vault",
   description: "Professional Link Vault dashboard",
   manifest: "/manifest.webmanifest",
-  icons: {
-    icon: "/icon.svg",
-    apple: "/icon.svg",
-  },
 };
 
 import { ThemeProvider } from "@/shared/components/providers/ThemeProvider";
