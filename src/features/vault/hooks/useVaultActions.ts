@@ -17,6 +17,7 @@ interface VaultActionsDeps {
   categoryMode: "existing" | "new";
   newCategoryName: string;
   setFormOpen: (open: boolean) => void;
+  setFormError: (error: string) => void;
   resetForm: (categoryHint?: string) => void;
   selectedLink: VaultLink | null;
   setSelectedLink: (link: VaultLink | null) => void;
@@ -34,6 +35,7 @@ export function useVaultActions({
   categoryMode,
   newCategoryName,
   setFormOpen,
+  setFormError,
   resetForm,
   selectedLink,
   setSelectedLink,
@@ -47,14 +49,36 @@ export function useVaultActions({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const category = categoryMode === "new" 
-      ? normalizeCategory(newCategoryName) 
-      : normalizeCategory(formState.category);
+    if (isSubmitting) return;
+    const category =
+      categoryMode === "new"
+        ? normalizeCategory(newCategoryName)
+        : normalizeCategory(formState.category);
 
     if (!formState.title.trim() || !formState.url.trim() || !category) {
-      throw new Error("Title, URL, and Category are required.");
+      setFormError("Enter a title, URL and category.");
+      return;
     }
 
+    if (!/^https?:\/\//i.test(formState.url) || !URL.canParse(formState.url)) {
+      setFormError("Enter a valid web address.");
+      return;
+    }
+    if (formState.sourceUrl && !/^https?:\/\//i.test(formState.sourceUrl)) {
+      setFormError("Use a web address for the source.");
+      return;
+    }
+    if (
+      formState.image &&
+      (!/^https?:\/\//i.test(formState.image) || !URL.canParse(formState.image))
+    ) {
+      setFormError("Enter a valid image URL or clear the preview.");
+      return;
+    }
+    if (category === "All") {
+      setFormError("Choose another category name. All is reserved for your full vault.");
+      return;
+    }
     setIsSubmitting(true);
     try {
       if (formMode === "create") {
@@ -66,6 +90,7 @@ export function useVaultActions({
           category,
           status: "Backlog",
           summary: formState.summary.trim() || null,
+          preview_image_url: formState.image || null,
           youtube_id: formState.youtubeId || null,
           position: minPos - 1024,
         });
@@ -78,15 +103,18 @@ export function useVaultActions({
           source_url: formState.sourceUrl.trim() || formState.url.trim(),
           category,
           summary: formState.summary.trim() || null,
+          preview_image_url: formState.image || null,
           youtube_id: formState.youtubeId || null,
         });
 
         setLinks((prev) => prev.map((item) => (item.id === editingId ? updatedLink : item)));
         if (selectedLink?.id === editingId) setSelectedLink(updatedLink);
       }
-      
+
       setFormOpen(false);
       resetForm(category);
+    } catch {
+      setFormError("Save failed. Check your connection and try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -96,7 +124,7 @@ export function useVaultActions({
     if (!deletingLink) return;
     const linkId = deletingLink.id;
     setDeletingLink(null);
-    
+
     const previousLinks = [...links];
     setLinks((prev) => prev.filter((item) => item.id !== linkId));
     if (selectedLink?.id === linkId) setSelectedLink(null);

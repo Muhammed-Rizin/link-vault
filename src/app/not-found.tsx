@@ -16,11 +16,12 @@ export default function NotFound() {
         </div>
       </div>
 
-      <div className="space-y-6">
+      <div className="spagce-y-6">
         <div className="space-y-2">
           <h2 className="text-2xl font-semibold tracking-tight">Page Not Found</h2>
           <p className="mx-auto max-w-sm text-muted-foreground">
-            The vault entry you&apos;re looking for doesn&apos;t exist or has been moved to a different location.
+            The vault entry you&apos;re looking for doesn&apos;t exist or has been moved to a
+            different location.
           </p>
         </div>
 
@@ -32,9 +33,7 @@ export default function NotFound() {
             </Link>
           </Button>
           <Button asChild variant="outline" size="lg" className="h-11 px-8">
-            <Link href="/login">
-              Authentication
-            </Link>
+            <Link href="/login">Authentication</Link>
           </Button>
         </div>
       </div>

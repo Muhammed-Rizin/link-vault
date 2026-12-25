@@ -2,17 +2,9 @@
 
 Professional link research dashboard built with Next.js, Supabase SSR Auth, Shadcn/UI, Framer Motion, and Lucide icons.
 
-## Features
+## How Link Vault works
 
-- Dark, Linear-inspired UI with responsive dashboard shell
-- Supabase auth (email/password + Google/GitHub OAuth)
-- Dynamic categories with searchable category picker
-- Link CRUD (add, edit, delete) with source tracking
-- Auto-enrichment API (`/api/enrich`) for metadata extraction
-- Rich URL embed previews inside link details modal
-- Keyboard search focus (`Cmd/Ctrl + K`)
-- PWA-ready setup (manifest + service worker registration)
-- Loading skeletons for dashboard cards and details modal
+Read the [step-by-step functionality and component guide](docs/functionality.md) for the complete journey from opening the app to signing out. It covers authentication, browsing, saving and organizing links, preview recovery, account settings, and the services behind each action.
 
 ## Tech Stack
 
@@ -22,22 +14,11 @@ Professional link research dashboard built with Next.js, Supabase SSR Auth, Shad
 - Framer Motion
 - Supabase (`@supabase/ssr`, `@supabase/supabase-js`)
 
-## Project Structure
+## Project structure
 
-```txt
-src/
-  app/
-    (auth)/login
-    (auth)/signup
-    api/enrich
-    auth/callback
-    page.tsx
-  components/
-    auth/
-    dashboard/
-    ui/
-  lib/supabase/
-```
+- `src/app/` contains the public entry point, authenticated pages, authentication callback, and enrichment endpoint.
+- `src/features/` contains the landing, authentication, vault, and profile components, hooks, and services.
+- `src/shared/` contains navigation, reusable controls, and Supabase clients.
 
 ## Local Setup
 
@@ -47,11 +28,7 @@ src/
 npm install
 ```
 
-2. Create env file
-
-```bash
-cp .env.local.example .env.local
-```
+2. Create an empty `.env.local` file in the project root.
 
 3. Fill required env vars in `.env.local`
 
@@ -80,6 +57,7 @@ App queries/inserts these columns in `public.vault_links`:
 - `status` (text)
 - `summary` (text, nullable)
 - `created_at` (timestamptz)
+- `position` (numeric), `youtube_id` (text), and `preview_image_url` (text)
 
 Recommended baseline SQL:
 
@@ -96,6 +74,9 @@ create table if not exists public.vault_links (
   status text not null default 'Backlog'
     check (status in ('Backlog','Researching','Completed','Important')),
   summary text,
+  position double precision not null default 0,
+  youtube_id text,
+  preview_image_url text,
   created_at timestamptz not null default now()
 );
 
@@ -126,12 +107,15 @@ create policy "Users can delete own links"
   using (auth.uid() = user_id);
 ```
 
+For an existing table, adding fields to the example above does not update the deployed schema. Check the columns before using ordering or cover repair. The optional API key manager also requires a separate `user_ai_configs` table. See the [storage notes](docs/functionality.md#storage-and-configuration).
+
 ## Scripts
 
 - `npm run dev` - start development server
 - `npm run build` - production build
 - `npm run start` - run production server
 - `npm run lint` - lint project
+- `npm run format` - apply the project Prettier configuration
 
 ## Deploy (Netlify)
 

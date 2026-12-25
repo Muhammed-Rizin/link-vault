@@ -1,3 +1,4 @@
+import type { EnrichResponse } from "../services/enrichment/types";
 import * as React from "react";
 
 export type FormMode = "create" | "edit";
@@ -8,6 +9,8 @@ export type LinkFormState = {
   sourceUrl: string;
   category: string;
   summary: string;
+  image?: string | null;
+  originalUrl?: string;
   youtubeId?: string | null;
 };
 
@@ -20,8 +23,6 @@ const INITIAL_FORM_STATE: LinkFormState = {
   youtubeId: null,
 };
 
-const normalizeCategory = (value: string) => value.replace(/\s+/g, " ").trim();
-
 export function useVaultForm(existingCategories: string[]) {
   const [formOpen, setFormOpen] = React.useState(false);
   const [formMode, setFormMode] = React.useState<FormMode>("create");
@@ -32,88 +33,144 @@ export function useVaultForm(existingCategories: string[]) {
   const [formError, setFormError] = React.useState<string | null>(null);
   const [isEnriching, setIsEnriching] = React.useState(false);
 
-  const resetForm = React.useCallback((categoryHint?: string, initialUrl?: string) => {
-    const fallbackCategory = categoryHint ?? "";
-    setFormState({
-      ...INITIAL_FORM_STATE,
-      category: fallbackCategory,
-      url: initialUrl ?? "",
-    });
-    
-    if (existingCategories.length === 0 || !fallbackCategory) {
-      setCategoryMode("new");
-      setNewCategoryName(fallbackCategory);
-    } else {
-      setCategoryMode("existing");
-      setNewCategoryName("");
-    }
-    
-    setFormMode("create");
-    setEditingId(null);
-    setFormError(null);
-  }, [existingCategories]);
+  const initialCategory = React.useRef("");
+  const manualFields = React.useRef(new Set<"title" | "summary" | "image">());
+  const lastRequest = React.useRef("");
+  const categoryTouched = React.useRef(false);
+  const automaticTitle = React.useRef("");
+  const automaticSummary = React.useRef("");
 
-  const handleAutoEnrich = async () => {
-    if (!formState.url.trim()) {
-      setFormError("Paste a URL first to run auto-enrichment.");
-      return;
-    }
+  const resetForm = React.useCallback(
+    (categoryHint?: string, initialUrl?: string) => {
+      const fallbackCategory = categoryHint ?? "";
+      initialCategory.current = fallbackCategory;
+      setFormState({
+        ...INITIAL_FORM_STATE,
+        category: fallbackCategory,
+        url: initialUrl ?? "",
+      });
 
+      if (existingCategories.length === 0 || !fallbackCategory) {
+        setCategoryMode("new");
+        setNewCategoryName(fallbackCategory);
+      } else {
+        setCategoryMode("existing");
+        setNewCategoryName("");
+      }
+
+      setFormMode("create");
+      setEditingId(null);
+      setFormError(null);
+    },
+    [existingCategories],
+  );
+
+  const request = React.useRef<AbortController | null>(null);
+  const url = formState.url.trim();
+  const handleAutoEnrich = React.useCallback(async () => {
+    if (!/^https?:\/\//i.test(url) || !URL.canParse(url) || request.current) return;
+    const originalImage = formState.image;
+    lastRequest.current = url;
+    const controller = new AbortController();
+    request.current = controller;
+    const timeout = window.setTimeout(() => controller.abort(), 16000);
     setIsEnriching(true);
     setFormError(null);
     try {
       const response = await fetch("/api/enrich", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          url: formState.url.trim(),
-          existingCategories,
-        }),
+        body: JSON.stringify({ url, existingCategories }),
+        signal: controller.signal,
       });
-      
-      const payload = await response.json();
-      if (!response.ok) throw new Error("enrich_failed");
-
-      const title = payload.title?.trim() || null;
-      // Prioritize description for the detailed text area, fallback to summary
-      const summaryContent = payload.description?.trim() || payload.summary?.trim() || null;
-      const primaryCategory = normalizeCategory(
-        payload.suggestedCategories?.[0] || payload.category || "Web",
-      );
-      const youtubeId = payload.youtubeId || null;
-
-      if (!title && !summaryContent) {
-        setFormError("No metadata was found for this URL.");
-        return;
+      if (!response.ok) throw new Error("Preview unavailable");
+      const data: EnrichResponse = await response.json();
+      if (!data) throw new Error("Missing preview");
+      if (controller.signal.aborted) return;
+      const title = data.title?.trim() || "";
+      const summary = data.summary?.trim() || data.description?.trim() || "";
+      const image =
+        data.image && /^https?:\/\//i.test(data.image) && URL.canParse(data.image)
+          ? data.image
+          : null;
+      if (!image && !originalImage && !data.youtubeId && (title || summary)) {
+        setFormError(
+          data.imageUnavailable === "blocked"
+            ? "This site blocked the preview request. Paste a direct image URL or save without a cover."
+            : "No cover found. Paste an image URL or save without one.",
+        );
       }
-
-      setFormState((prev) => ({
-        ...prev,
-        title: title ?? prev.title,
-        summary: summaryContent ?? prev.summary,
-        category: primaryCategory,
-        youtubeId: youtubeId ?? prev.youtubeId,
-      }));
-
-      if (primaryCategory) {
-        const lowerPrimary = primaryCategory.toLowerCase();
-        const existingMatch = existingCategories.find((cat) => cat.toLowerCase() === lowerPrimary);
-
-        if (existingMatch) {
-          setFormState((prev) => ({ ...prev, category: existingMatch }));
-          setCategoryMode("existing");
-          setNewCategoryName("");
-        } else {
-          setCategoryMode("new");
-          setNewCategoryName(primaryCategory);
+      if (!title && !summary && !image)
+        setFormError("No preview available. Fill in the details manually.");
+      const previousTitle = automaticTitle.current;
+      const previousSummary = automaticSummary.current;
+      automaticTitle.current = title;
+      automaticSummary.current = summary;
+      if (!categoryTouched.current && !initialCategory.current && !editingId) {
+        const suggestion = data.suggestedCategories?.[0] || data.category;
+        if (suggestion) {
+          const match = existingCategories.find(
+            (name) => name.toLowerCase() === suggestion.toLowerCase(),
+          );
+          setCategoryMode(match ? "existing" : "new");
+          setNewCategoryName(match ? "" : suggestion);
+          setFormState((prev) => ({ ...prev, category: match || "" }));
         }
       }
+      setFormState((prev) =>
+        prev.url.trim() !== url
+          ? prev
+          : {
+              ...prev,
+              title:
+                !manualFields.current.has("title") && (!prev.title || prev.title === previousTitle)
+                  ? title
+                  : prev.title,
+              summary:
+                !manualFields.current.has("summary") &&
+                (!prev.summary || prev.summary === previousSummary)
+                  ? summary
+                  : prev.summary,
+              youtubeId: data.youtubeId || null,
+              image:
+                manualFields.current.has("image") || prev.image !== originalImage
+                  ? prev.image
+                  : image || prev.image || null,
+            },
+      );
     } catch {
-      setFormError("Could not enrich this URL right now. You can still add it manually.");
+      if (request.current === controller)
+        setFormError("Preview unavailable. You can still save manually.");
     } finally {
-      setIsEnriching(false);
+      clearTimeout(timeout);
+      if (request.current === controller) {
+        request.current = null;
+        setIsEnriching(false);
+      }
     }
-  };
+  }, [url, existingCategories, editingId, formState.image]);
+
+  const runLookup = React.useEffectEvent(handleAutoEnrich);
+  React.useEffect(() => {
+    if (!formOpen) {
+      lastRequest.current = "";
+      categoryTouched.current = false;
+      automaticTitle.current = "";
+      manualFields.current.clear();
+      automaticSummary.current = "";
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      if (url !== formState.originalUrl && lastRequest.current !== url) void runLookup();
+    }, 550);
+    return () => {
+      clearTimeout(timer);
+      if (request.current) lastRequest.current = "";
+      request.current?.abort();
+      request.current = null;
+      setIsEnriching(false);
+    };
+  }, [formOpen, url, formState.originalUrl]);
 
   return {
     formOpen,
@@ -125,7 +182,10 @@ export function useVaultForm(existingCategories: string[]) {
     formState,
     setFormState,
     categoryMode,
-    setCategoryMode,
+    setCategoryMode: (mode: "existing" | "new") => {
+      categoryTouched.current = true;
+      setCategoryMode(mode);
+    },
     newCategoryName,
     setNewCategoryName,
     formError,
@@ -133,5 +193,20 @@ export function useVaultForm(existingCategories: string[]) {
     isEnriching,
     resetForm,
     handleAutoEnrich,
+    clearAutomaticFields: () => {
+      setFormError(null);
+      const title = automaticTitle.current;
+      const summary = automaticSummary.current;
+      setFormState((prev) => ({
+        ...prev,
+        title: !manualFields.current.has("title") && prev.title === title ? "" : prev.title,
+        summary:
+          !manualFields.current.has("summary") && prev.summary === summary ? "" : prev.summary,
+      }));
+    },
+    markManual: (key: "title" | "summary" | "image", touched = true) => {
+      if (touched) manualFields.current.add(key);
+      else manualFields.current.delete(key);
+    },
   };
 }

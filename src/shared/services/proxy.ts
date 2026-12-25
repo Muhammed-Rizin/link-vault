@@ -1,12 +1,11 @@
-import type { NextRequest } from "next/server"
+import type { NextRequest } from "next/server";
 
-import { updateSupabaseSession } from "@/shared/services/supabase-proxy"
+import { updateSupabaseSession } from "@/shared/services/supabase-proxy";
 
 export async function proxy(request: NextRequest) {
-  return updateSupabaseSession(request)
+  return updateSupabaseSession(request);
 }
 
 export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
-}
-
+};

@@ -7,7 +7,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-geist);
   --font-mono: var(--font-geist-mono);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -46,24 +46,24 @@
 }
 
 :root {
-  --background: #ffffff;
-  --foreground: #09090b;
+  --background: #f7f7f2;
+  --foreground: #19211d;
   --card: #ffffff;
-  --card-foreground: #09090b;
+  --card-foreground: #19211d;
   --popover: #ffffff;
-  --popover-foreground: #09090b;
-  --primary: #09090b;
+  --popover-foreground: #19211d;
+  --primary: #09654b;
   --primary-foreground: #ffffff;
-  --secondary: #f4f4f5;
-  --secondary-foreground: #09090b;
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a;
-  --accent: #f4f4f5;
-  --accent-foreground: #09090b;
+  --secondary: #e2eee7;
+  --secondary-foreground: #19211d;
+  --muted: #e2eee7;
+  --muted-foreground: #58635d;
+  --accent: #e2eee7;
+  --accent-foreground: #19211d;
   --destructive: #ef4444;
-  --border: #e4e4e7;
-  --input: #e4e4e7;
-  --ring: #a1a1aa;
+  --border: #dde2dc;
+  --input: #dde2dc;
+  --ring: #09654b;
   --chart-1: #3b82f6;
   --chart-2: #10b981;
   --chart-3: #f59e0b;
@@ -71,49 +71,49 @@
   --chart-5: #ef4444;
   --radius: 0.5rem;
   --sidebar: #ffffff;
-  --sidebar-foreground: #09090b;
-  --sidebar-primary: #09090b;
+  --sidebar-foreground: #19211d;
+  --sidebar-primary: #09654b;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f4f4f5;
-  --sidebar-accent-foreground: #09090b;
-  --sidebar-border: #e4e4e7;
-  --sidebar-ring: #a1a1aa;
+  --sidebar-accent: #e2eee7;
+  --sidebar-accent-foreground: #19211d;
+  --sidebar-border: #dde2dc;
+  --sidebar-ring: #09654b;
   --scrollbar-thumb: #d4d4d8;
   --scrollbar-thumb-hover: #a1a1aa;
 }
 
 .dark {
-  --background: #0a0a0a;
-  --foreground: #ffffff;
-  --card: #141414;
-  --card-foreground: #ffffff;
-  --popover: #141414;
-  --popover-foreground: #ffffff;
-  --primary: #ffffff;
-  --primary-foreground: #0a0a0a;
-  --secondary: #262626;
-  --secondary-foreground: #ffffff;
-  --muted: #1c1c1c;
-  --muted-foreground: #a1a1aa;
-  --accent: #262626;
-  --accent-foreground: #ffffff;
+  --background: #151816;
+  --foreground: #f1f4ef;
+  --card: #202421;
+  --card-foreground: #f1f4ef;
+  --popover: #202421;
+  --popover-foreground: #f1f4ef;
+  --primary: #76ddb3;
+  --primary-foreground: #202421;
+  --secondary: #293c32;
+  --secondary-foreground: #f1f4ef;
+  --muted: #293c32;
+  --muted-foreground: #adb8b0;
+  --accent: #293c32;
+  --accent-foreground: #f1f4ef;
   --destructive: #f87171;
-  --border: #262626;
-  --input: #262626;
-  --ring: #52525b;
+  --border: #363e38;
+  --input: #363e38;
+  --ring: #76ddb3;
   --chart-1: #3b82f6;
   --chart-2: #10b981;
   --chart-3: #f59e0b;
   --chart-4: #f97316;
   --chart-5: #ef4444;
-  --sidebar: #0f0f0f;
-  --sidebar-foreground: #fafafa;
-  --sidebar-primary: #ffffff;
-  --sidebar-primary-foreground: #0a0a0a;
-  --sidebar-accent: #262626;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #262626;
-  --sidebar-ring: #52525b;
+  --sidebar: #202421;
+  --sidebar-foreground: #f1f4ef;
+  --sidebar-primary: #76ddb3;
+  --sidebar-primary-foreground: #202421;
+  --sidebar-accent: #293c32;
+  --sidebar-accent-foreground: #f1f4ef;
+  --sidebar-border: #363e38;
+  --sidebar-ring: #76ddb3;
   --scrollbar-thumb: #262626;
   --scrollbar-thumb-hover: #3f3f46;
 }
@@ -140,7 +140,12 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased transition-colors duration-300;
-    font-family: var(--font-inter), "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family:
+      var(--font-geist, Arial),
+      "Inter",
+      -apple-system,
+      BlinkMacSystemFont,
+      sans-serif;
   }
   html {
     @apply font-sans antialiased;
@@ -194,3 +199,288 @@
   z-index: 1;
 }
 
+@layer base {
+  :focus-visible:not(input, textarea, select) {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  @media (max-width: 1023px) {
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+}
+
+.clip-paper {
+  background-image: radial-gradient(var(--muted-foreground) 0.75px, transparent 0.8px);
+  background-size: 12px 12px;
+  opacity: 0.16;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .faq-answer[data-state="open"] {
+    animation: faq-in 200ms ease-out;
+  }
+  .faq-answer[data-state="closed"] {
+    animation: faq-out 220ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+  @keyframes faq-out {
+    from {
+      height: var(--radix-accordion-content-height);
+      opacity: 1;
+    }
+    to {
+      height: 0;
+      opacity: 0;
+    }
+  }
+  @keyframes faq-in {
+    from {
+      height: 0;
+      opacity: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+      opacity: 1;
+    }
+  }
+}
+
+.vault-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+}
+@media (min-width: 1024px) {
+  .vault-grid {
+    gap: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  }
+}
+@media (min-width: 1600px) {
+  .vault-grid {
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 20px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing-page) {
+    scroll-behavior: smooth;
+  }
+  .landing-page #how {
+    scroll-margin-top: 2rem;
+  }
+}
+
+html:has(
+  body[data-scroll-locked],
+  [data-modal-overlay],
+  [role="dialog"][data-state="open"],
+  [role="alertdialog"][data-state="open"]
+),
+body:has(
+  [data-modal-overlay],
+  [role="dialog"][data-state="open"],
+  [role="alertdialog"][data-state="open"]
+) {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+:is(input, textarea, select):focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: none;
+}
+/* Search fields sit inside their own search bars. */
+input[type="search"] {
+  appearance: none;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+}
+input[type="search"]:focus {
+  border-color: transparent;
+  caret-color: var(--primary);
+}
+@media (forced-colors: active) {
+  :is(input, textarea, select):focus {
+    outline: 2px solid Highlight;
+  }
+}
+
+body:is(
+    [data-scroll-locked],
+    :has(
+      [data-modal-overlay],
+      [role="dialog"][data-state="open"],
+      [role="alertdialog"][data-state="open"]
+    )
+  )
+  main.overflow-y-auto {
+  overflow-y: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes vault-enter {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes vault-confirm {
+    from {
+      scale: 0.78;
+      opacity: 0.4;
+    }
+    65% {
+      scale: 1.08;
+    }
+    to {
+      scale: 1;
+      opacity: 1;
+    }
+  }
+  @keyframes vault-panel-in {
+    from {
+      transform: var(--panel-offset);
+    }
+    to {
+      transform: translate(0, 0);
+    }
+  }
+  @keyframes vault-panel-out {
+    from {
+      transform: translate(0, 0);
+    }
+    to {
+      transform: var(--panel-offset);
+    }
+  }
+  .vault-drawer {
+    --panel-offset: translateX(100%);
+  }
+  .vault-sheet {
+    --panel-offset: translateY(100%);
+  }
+  @media (width < 40rem) {
+    .vault-editor {
+      --panel-offset: translateY(100%);
+    }
+  }
+  @media (width >= 64rem) {
+    .vault-editor {
+      --panel-offset: translateX(100%);
+    }
+  }
+  :is(.vault-drawer, .vault-sheet, .vault-editor)[data-state="open"] {
+    animation: vault-panel-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  :is(.vault-drawer, .vault-sheet, .vault-editor)[data-state="closed"] {
+    animation: vault-panel-out 185ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
+  @media (40rem <= width < 64rem) {
+    .vault-editor {
+      --panel-offset: translateY(10px) scale(0.98);
+    }
+  }
+
+  .vault-sidebar {
+    transition: width 245ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    overflow: hidden;
+  }
+  .vault-sidebar > div:first-child {
+    white-space: nowrap;
+  }
+  .vault-sidebar > div:first-child span {
+    animation: vault-enter 180ms ease-out;
+  }
+  .vault-category {
+    transition:
+      background-color 160ms,
+      color 160ms,
+      scale 120ms;
+  }
+  .vault-category[aria-current="true"] svg,
+  .vault-confirm {
+    animation: vault-confirm 240ms ease-out;
+  }
+  .vault-enter,
+  .profile-settings > :not(:first-child),
+  .vault-results > :nth-child(-n + 10) {
+    animation: vault-enter 215ms cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+  }
+  .vault-results > :nth-child(2) {
+    animation-delay: 22ms;
+  }
+  .vault-results > :nth-child(3) {
+    animation-delay: 44ms;
+  }
+  .vault-results > :nth-child(4) {
+    animation-delay: 66ms;
+  }
+  .vault-results > :nth-child(n + 5):nth-child(-n + 10) {
+    animation-delay: 82ms;
+  }
+
+  :is([role="menu"], [role="listbox"])[data-state="open"] {
+    animation: vault-enter 155ms ease-out;
+  }
+  :where(button:enabled, a[href], [role="menuitem"], [role="option"]):not(
+    [aria-roledescription="sortable"]
+  ) {
+    transition:
+      background-color 150ms,
+      color 150ms,
+      scale 120ms ease-out;
+  }
+  :where(button:enabled, a[href]):not([aria-roledescription="sortable"]):active {
+    scale: 0.97;
+  }
+}
+
+/* Keep the focus indicator aligned with circular dismiss controls. */
+button:is([aria-label="Close"], [aria-label="Close modal"]) {
+  border-radius: 9999px;
+  outline: none;
+  box-shadow: none;
+}
+button:is([aria-label="Close"], [aria-label="Close modal"]):focus-visible {
+  box-shadow:
+    0 0 0 2px var(--background),
+    0 0 0 4px var(--primary);
+}
+@media (forced-colors: active) {
+  button:is([aria-label="Close"], [aria-label="Close modal"]):focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .action-tip[data-state="delayed-open"],
+  .action-tip[data-state="instant-open"] {
+    animation: vault-enter 140ms ease-out;
+  }
+  .profile-settings button[aria-pressed] {
+    transition:
+      color 160ms,
+      border-color 180ms;
+  }
+  .profile-settings [role="status"]:not(:empty),
+  .profile-settings [role="alert"],
+  .vault-page-enter {
+    animation: vault-enter 210ms ease-out;
+  }
+}

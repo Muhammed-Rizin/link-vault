@@ -1,5 +1,7 @@
 "use client";
 
+import { ActionTooltip } from "@/shared/components/ui/ActionTooltip";
+import { createPortal } from "react-dom";
 import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
@@ -54,23 +56,13 @@ export function Modal({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
-  // Prevent scroll when modal is open
-  React.useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [isOpen]);
-
-  return (
+  if (typeof document === "undefined") return null;
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/65 px-4 py-6 backdrop-blur-md"
+          data-modal-overlay=""
+          className="overscroll-contain fixed inset-0 z-[70] grid place-items-center overflow-y-auto bg-black/65 px-4 py-6 backdrop-blur-md"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -85,7 +77,7 @@ export function Modal({
             className={cn(
               "relative w-full rounded-2xl border border-border/80 bg-card text-card-foreground shadow-2xl shadow-black/40 outline-none my-auto overflow-hidden",
               maxWidthMap[maxWidth],
-              className
+              className,
             )}
             onClick={(e) => e.stopPropagation()}
           >
@@ -93,7 +85,7 @@ export function Modal({
               <div
                 className={cn(
                   "flex items-start justify-between gap-4 border-b border-border/60 px-6 py-5 bg-card/50",
-                  headerClassName
+                  headerClassName,
                 )}
               >
                 <div className="flex items-start gap-3.5 min-w-0">
@@ -114,15 +106,17 @@ export function Modal({
                   )}
                 </div>
                 {showCloseButton && (
-                  <Button
-                    size="icon-xs"
-                    variant="ghost"
-                    onClick={onClose}
-                    aria-label="Close modal"
-                    className="shrink-0 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
-                  >
-                    <X className="size-4" />
-                  </Button>
+                  <ActionTooltip>
+                    <Button
+                      size="icon-xs"
+                      variant="ghost"
+                      onClick={onClose}
+                      aria-label="Close modal"
+                      className="shrink-0 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+                    >
+                      <X className="size-4" />
+                    </Button>
+                  </ActionTooltip>
                 )}
               </div>
             )}
@@ -131,6 +125,7 @@ export function Modal({
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }

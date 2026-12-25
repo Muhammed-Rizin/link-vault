@@ -1,27 +1,26 @@
-import { createServerClient } from "@supabase/ssr"
-import { cookies } from "next/headers"
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
 
-import { getSupabaseEnv } from "@/shared/services/supabase/config"
+import { getSupabaseEnv } from "@/shared/services/supabase/config";
 
 export async function createClient() {
-  const { supabaseUrl, supabasePublishableKey } = getSupabaseEnv()
-  const cookieStore = await cookies()
+  const { supabaseUrl, supabasePublishableKey } = getSupabaseEnv();
+  const cookieStore = await cookies();
 
   return createServerClient(supabaseUrl, supabasePublishableKey, {
     cookies: {
       getAll() {
-        return cookieStore.getAll()
+        return cookieStore.getAll();
       },
       setAll(cookiesToSet) {
         try {
           cookiesToSet.forEach(({ name, value, options }) => {
-            cookieStore.set(name, value, options)
-          })
+            cookieStore.set(name, value, options);
+          });
         } catch {
           // Called from Server Components where cookie writes may not be available.
         }
       },
     },
-  })
+  });
 }
-

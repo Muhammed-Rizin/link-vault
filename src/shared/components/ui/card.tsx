@@ -1,18 +1,18 @@
-import * as React from "react"
+import * as React from "react";
 
-import { cn } from "@/shared/utils/utils"
+import { cn } from "@/shared/utils/utils";
 
 function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
         "rounded-xl border border-border/80 bg-card text-card-foreground shadow-sm",
-        className
+        className,
       )}
       data-slot="card"
       {...props}
     />
-  )
+  );
 }
 
 function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
@@ -22,7 +22,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="card-header"
       {...props}
     />
-  )
+  );
 }
 
 function CardTitle({ className, ...props }: React.ComponentProps<"h3">) {
@@ -32,7 +32,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"h3">) {
       data-slot="card-title"
       {...props}
     />
-  )
+  );
 }
 
 function CardDescription({ className, ...props }: React.ComponentProps<"p">) {
@@ -42,11 +42,11 @@ function CardDescription({ className, ...props }: React.ComponentProps<"p">) {
       data-slot="card-description"
       {...props}
     />
-  )
+  );
 }
 
 function CardContent({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("px-4 pb-4", className)} data-slot="card-content" {...props} />
+  return <div className={cn("px-4 pb-4", className)} data-slot="card-content" {...props} />;
 }
 
 function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
@@ -56,8 +56,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="card-footer"
       {...props}
     />
-  )
+  );
 }
 
-export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
-
+export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle };

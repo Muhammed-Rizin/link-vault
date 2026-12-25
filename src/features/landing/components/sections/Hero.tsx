@@ -2,7 +2,16 @@
 
 import * as React from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, CheckCircle2, Command, ExternalLink, Globe, LayoutGrid, Sparkles, Youtube } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Command,
+  ExternalLink,
+  Globe,
+  LayoutGrid,
+  Sparkles,
+  Youtube,
+} from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 
 interface HeroProps {
@@ -41,7 +50,8 @@ export function Hero({ isLoggedIn, onOpenSignup }: HeroProps) {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="mx-auto mb-8 max-w-2xl text-sm text-muted-foreground leading-relaxed md:text-base font-normal"
           >
-            Save links instantly, generate AI key summaries, categorize research topics, and reorder your web intelligence pipeline with zero friction.
+            Save links instantly, generate AI key summaries, categorize research topics, and reorder
+            your web intelligence pipeline with zero friction.
           </motion.p>
 
           <motion.div
@@ -85,7 +95,9 @@ export function Hero({ isLoggedIn, onOpenSignup }: HeroProps) {
               <div className="size-2.5 rounded-full bg-rose-500/80" />
               <div className="size-2.5 rounded-full bg-amber-500/80" />
               <div className="size-2.5 rounded-full bg-emerald-500/80" />
-              <span className="ml-2 text-xs font-mono text-muted-foreground">linkvault.dev/dashboard</span>
+              <span className="ml-2 text-xs font-mono text-muted-foreground">
+                linkvault.dev/dashboard
+              </span>
             </div>
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-1 text-[10px] font-mono text-muted-foreground bg-muted border border-border/80 px-2 py-0.5 rounded-lg">
@@ -108,11 +120,17 @@ export function Hero({ isLoggedIn, onOpenSignup }: HeroProps) {
                 <span className="text-[10px] text-muted-foreground">github.com</span>
               </div>
               <div>
-                <h4 className="text-xs font-semibold text-foreground line-clamp-1">Awesome LLM architectures</h4>
-                <p className="text-[11px] text-muted-foreground line-clamp-2 mt-1">Curated list of production-ready Large Language Model serving pipelines.</p>
+                <h4 className="text-xs font-semibold text-foreground line-clamp-1">
+                  Awesome LLM architectures
+                </h4>
+                <p className="text-[11px] text-muted-foreground line-clamp-2 mt-1">
+                  Curated list of production-ready Large Language Model serving pipelines.
+                </p>
               </div>
               <div className="pt-2 border-t border-border/60 flex items-center justify-between">
-                <span className="text-[10px] text-emerald-500 font-medium bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-md">Completed</span>
+                <span className="text-[10px] text-emerald-500 font-medium bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-md">
+                  Completed
+                </span>
                 <ExternalLink className="size-3 text-muted-foreground" />
               </div>
             </div>
@@ -126,11 +144,17 @@ export function Hero({ isLoggedIn, onOpenSignup }: HeroProps) {
                 <span className="text-[10px] text-muted-foreground">youtube.com</span>
               </div>
               <div>
-                <h4 className="text-xs font-semibold text-foreground line-clamp-1">Next.js 15 full architecture guide</h4>
-                <p className="text-[11px] text-muted-foreground line-clamp-2 mt-1">Deep dive into Server Actions, Turbopack, and Cache Control.</p>
+                <h4 className="text-xs font-semibold text-foreground line-clamp-1">
+                  Next.js 15 full architecture guide
+                </h4>
+                <p className="text-[11px] text-muted-foreground line-clamp-2 mt-1">
+                  Deep dive into Server Actions, Turbopack, and Cache Control.
+                </p>
               </div>
               <div className="pt-2 border-t border-border/60 flex items-center justify-between">
-                <span className="text-[10px] text-sky-500 font-medium bg-sky-500/10 border border-sky-500/20 px-2 py-0.5 rounded-md">Researching</span>
+                <span className="text-[10px] text-sky-500 font-medium bg-sky-500/10 border border-sky-500/20 px-2 py-0.5 rounded-md">
+                  Researching
+                </span>
                 <ExternalLink className="size-3 text-muted-foreground" />
               </div>
             </div>
@@ -144,11 +168,17 @@ export function Hero({ isLoggedIn, onOpenSignup }: HeroProps) {
                 <span className="text-[10px] text-muted-foreground">figma.com</span>
               </div>
               <div>
-                <h4 className="text-xs font-semibold text-foreground line-clamp-1">Design systems 2026 toolkit</h4>
-                <p className="text-[11px] text-muted-foreground line-clamp-2 mt-1">Component design tokens, accessibility specs, and clean UI patterns.</p>
+                <h4 className="text-xs font-semibold text-foreground line-clamp-1">
+                  Design systems 2026 toolkit
+                </h4>
+                <p className="text-[11px] text-muted-foreground line-clamp-2 mt-1">
+                  Component design tokens, accessibility specs, and clean UI patterns.
+                </p>
               </div>
               <div className="pt-2 border-t border-border/60 flex items-center justify-between">
-                <span className="text-[10px] text-amber-500 font-medium bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-md">Backlog</span>
+                <span className="text-[10px] text-amber-500 font-medium bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-md">
+                  Backlog
+                </span>
                 <ExternalLink className="size-3 text-muted-foreground" />
               </div>
             </div>

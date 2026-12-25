@@ -3,6 +3,7 @@ export type EnrichResponse = {
   description: string | null;
   summary: string | null;
   image: string | null;
+  imageUnavailable?: "blocked" | "missing";
   category: string | null;
   suggestedCategories?: string[];
   youtubeId?: string | null;

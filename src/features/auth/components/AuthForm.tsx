@@ -1,45 +1,14 @@
 "use client";
 
-import * as React from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Github, Mail, User, X, Lock } from "lucide-react";
+import { ActionTooltip } from "@/shared/components/ui/ActionTooltip";
+import Link from "next/link";
+import { useState } from "react";
+import { ArrowRight, Eye, EyeOff, X, Loader2 } from "lucide-react";
+import { useAuthForm, type AuthMode } from "../hooks/useAuthForm";
+import { SiteIcon } from "@/shared/components/ui/SiteIcon";
+import { cn } from "@/shared/utils/utils";
 
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
-import { Logo } from "@/shared/components/ui/logo";
-import { useAuthForm, AuthMode } from "../hooks/useAuthForm";
-
-type AuthFormProps = {
-  mode: AuthMode;
-  onCancel?: () => void;
-};
-
-const formVariants = {
-  initial: { opacity: 0, y: 10 },
-  animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -8 },
-};
-
-function GoogleIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className={className}>
-      <path
-        d="M21.6 12.2c0-.67-.06-1.32-.18-1.94H12v3.67h5.39a4.62 4.62 0 0 1-2 3.03v2.5h3.25c1.9-1.76 2.96-4.36 2.96-7.26Z"
-        fill="#4285F4"
-      />
-      <path
-        d="M12 22c2.7 0 4.97-.9 6.63-2.44l-3.25-2.5c-.9.6-2.06.96-3.38.96-2.6 0-4.8-1.76-5.58-4.12H3.06v2.58A10 10 0 0 0 12 22Z"
-        fill="#34A853"
-      />
-      <path d="M6.42 13.9a6 6 0 0 1 0-3.8V7.5H3.06a10 10 0 0 0 0 8.98l3.36-2.58Z" fill="#FBBC05" />
-      <path
-        d="M12 6c1.47 0 2.78.5 3.82 1.49l2.87-2.87C16.96 2.94 14.69 2 12 2A10 10 0 0 0 3.06 7.5l3.36 2.6C7.2 7.76 9.4 6 12 6Z"
-        fill="#EA4335"
-      />
-    </svg>
-  );
-}
+type AuthFormProps = { mode: AuthMode; onCancel?: () => void };
 
 export function AuthForm({ mode, onCancel }: AuthFormProps) {
   const {
@@ -53,148 +22,158 @@ export function AuthForm({ mode, onCancel }: AuthFormProps) {
     isSubmitting,
     oauthLoading,
     error,
+    confirmation,
     handleOAuth,
     handleToggleMode,
     handleSubmit,
   } = useAuthForm({ initialMode: mode });
-
-  const isSignup = currentMode === "signup";
-
+  const [shown, setShown] = useState(false);
+  const signup = currentMode === "signup";
+  const busy = !!oauthLoading || isSubmitting;
+  const switchText = signup ? "Sign in" : "Create an account";
+  const input =
+    "w-full rounded-lg border border-input bg-card px-3 h-11 mt-1.5 text-base sm:text-sm font-normal focus-visible:border-primary";
   return (
-    <Card className="border-border/80 bg-card text-card-foreground w-full max-w-md shadow-2xl rounded-2xl overflow-hidden relative">
-      {onCancel && (
-        <Button
-          size="icon-xs"
-          variant="ghost"
-          onClick={onCancel}
-          aria-label="Close"
-          className="absolute top-4 right-4 z-10 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent"
-        >
-          <X className="size-4" />
-        </Button>
+    <div
+      className={cn(
+        "relative w-full text-sm",
+        onCancel && "mx-auto max-w-md bg-card px-5 py-6 sm:px-8 sm:py-8 rounded-xl",
       )}
-
-      <CardHeader className="pb-3 px-6 pt-6 border-b border-border/80 text-center">
-        <div className="flex flex-col items-center gap-3">
-          <div className="p-3 rounded-xl border border-border/80 bg-primary/10">
-            <Logo iconClassName="size-8" showText={false} />
-          </div>
-          <div>
-            <CardTitle className="text-balance text-lg font-bold tracking-tight text-foreground">
-              {isSignup ? "Create vault account" : "Welcome back"}
-            </CardTitle>
-            <CardDescription className="mt-1 text-xs font-normal text-muted-foreground">
-              {isSignup
-                ? "Join high-signal web research."
-                : "Access your digital second brain."}
-            </CardDescription>
-          </div>
-        </div>
-      </CardHeader>
-
-      <CardContent className="space-y-5 px-6 pb-6 pt-5">
-        <AnimatePresence mode="wait">
-          <motion.form
-            key={currentMode}
-            variants={formVariants}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            transition={{ duration: 0.18, ease: "easeOut" }}
-            onSubmit={handleSubmit}
-            className="space-y-3.5"
+    >
+      {onCancel && (
+        <ActionTooltip>
+          <button
+            onClick={onCancel}
+            aria-label="Close"
+            className="absolute right-2 top-2 size-10 grid place-items-center rounded-full hover:bg-muted"
           >
-            {isSignup && (
-              <div className="relative">
-                <User className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  placeholder="Full name"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  className="bg-background pl-9 border-border/80 h-10 rounded-xl text-xs text-foreground placeholder:text-muted-foreground"
-                  required
-                />
-              </div>
-            )}
-
-            <div className="relative">
-              <Mail className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                type="email"
-                placeholder="name@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="bg-background pl-9 border-border/80 h-10 rounded-xl text-xs text-foreground placeholder:text-muted-foreground"
-                required
-              />
-            </div>
-
-            <div className="relative">
-              <Lock className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="bg-background pl-9 border-border/80 h-10 rounded-xl text-xs text-foreground placeholder:text-muted-foreground"
-                required
-              />
-            </div>
-
-            {error && (
-              <motion.div 
-                initial={{ opacity: 0, y: 5 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="text-xs text-destructive font-semibold bg-destructive/10 p-2.5 rounded-xl border border-destructive/20 text-center"
-              >
-                {error}
-              </motion.div>
-            )}
-
-            <Button type="submit" disabled={isSubmitting} className="w-full h-10 font-bold text-xs bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl transition-colors shadow-md">
-              {isSubmitting ? "Processing..." : isSignup ? "Create my vault" : "Sign in to vault"}
-              <ArrowRight className="ml-2 size-4" />
-            </Button>
-          </motion.form>
-        </AnimatePresence>
-
-        <div className="relative">
-          <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t border-border/80" />
-          </div>
-          <div className="relative flex justify-center text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-            <span className="bg-card px-2">Instant access</span>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2.5">
-          <Button
-            variant="outline"
-            onClick={() => handleOAuth("google")}
-            disabled={oauthLoading !== null}
-            className="bg-background border-border/80 h-10 font-semibold text-xs rounded-xl hover:bg-accent text-foreground transition-colors shadow-sm"
-          >
-            <GoogleIcon className="size-4 mr-2" />
-            Google
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => handleOAuth("github")}
-            disabled={oauthLoading !== null}
-            className="bg-background border-border/80 h-10 font-semibold text-xs rounded-xl hover:bg-accent text-foreground transition-colors shadow-sm"
-          >
-            <Github className="size-4 mr-2" />
-            GitHub
-          </Button>
-        </div>
-
-        <p className="text-center text-xs text-muted-foreground font-normal pt-1">
-          {isSignup ? "Already have an account?" : "New to LinkVault?"}{" "}
-          <button onClick={handleToggleMode} className="font-bold text-foreground hover:text-primary hover:underline underline-offset-4 transition-colors">
-            {isSignup ? "Sign in" : "Create one"}
+            <X size={18} />
           </button>
-        </p>
-      </CardContent>
-    </Card>
+        </ActionTooltip>
+      )}
+      <h1 className="text-3xl sm:text-4xl tracking-tight leading-tight font-semibold pr-5">
+        {signup ? "Create your vault" : "Welcome back"}
+      </h1>
+      <p className="mt-2 text-muted-foreground leading-relaxed">
+        {signup
+          ? "Save your first link in a few moments."
+          : "Sign in to pick up where you left off."}
+      </p>
+      <div className="grid grid-cols-2 gap-3 mt-6">
+        {(["google", "github"] as const).map((provider) => (
+          <button
+            key={provider}
+            type="button"
+            disabled={busy}
+            onClick={() => handleOAuth(provider)}
+            className="flex items-center justify-center gap-2 border bg-card h-11 rounded-lg font-medium hover:bg-muted disabled:opacity-60"
+          >
+            {oauthLoading === provider ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : (
+              <span className="text-lg">
+                <SiteIcon domain={provider + ".com"} />
+              </span>
+            )}
+            {provider === "google" ? "Google" : "GitHub"}
+          </button>
+        ))}
+      </div>
+      <div className="flex items-center gap-3 my-5 text-muted-foreground text-xs before:flex-1 before:border-t after:flex-1 after:border-t">
+        or use your email
+      </div>
+      <form onSubmit={handleSubmit} className="grid gap-4">
+        {signup && (
+          <label className="font-medium">
+            Full name
+            <input
+              required
+              autoComplete="name"
+              placeholder="Your name"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              className={input}
+            />
+          </label>
+        )}
+        <label className="font-medium">
+          Email
+          <input
+            type="email"
+            required
+            autoComplete="email"
+            placeholder="you@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className={input}
+          />
+        </label>
+        <div className="relative">
+          <label htmlFor="vault-password" className="font-medium">
+            Password
+          </label>
+          <input
+            id="vault-password"
+            className={input + " pr-11"}
+            type={shown ? "text" : "password"}
+            required
+            autoComplete={signup ? "new-password" : "current-password"}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder={signup ? "Choose a password" : "Your password"}
+          />
+          <ActionTooltip>
+            <button
+              aria-label={shown ? "Hide password" : "Show password"}
+              type="button"
+              onClick={() => setShown(!shown)}
+              className="absolute bottom-0 right-0 grid size-11 place-items-center text-muted-foreground"
+            >
+              {shown ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          </ActionTooltip>
+        </div>
+        {confirmation && (
+          <p role="status" className="text-primary text-sm">
+            Check your email to confirm your account.
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="text-destructive text-sm break-words">
+            {error}
+          </p>
+        )}
+        <button
+          disabled={busy}
+          className="flex h-11 gap-2 mt-1 items-center justify-center rounded-lg font-medium bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+        >
+          {isSubmitting ? "Please wait..." : signup ? "Create account" : "Sign in"}
+          <ArrowRight size={16} />
+        </button>
+      </form>
+      <p className="mt-5 text-center text-muted-foreground">
+        {signup ? "Already have a vault?" : "New to Link Vault?"}{" "}
+        {onCancel ? (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setShown(false);
+              handleToggleMode();
+            }}
+            className="font-medium text-primary hover:underline"
+          >
+            {switchText}
+          </button>
+        ) : (
+          <Link
+            className="font-medium text-primary hover:underline"
+            href={signup ? "/login" : "/signup"}
+          >
+            {switchText}
+          </Link>
+        )}
+      </p>
+    </div>
   );
 }

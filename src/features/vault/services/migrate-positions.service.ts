@@ -6,7 +6,8 @@ dotenv.config({ path: ".env.local" });
 const supabaseUrl = "https://bbzjavdozszvawqbklhe.supabase.co";
 // I'll leave the key placeholder for you to run locally if needed,
 // but I've updated the script to use the publishable key as a fallback.
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "sb_publishable_QCpLkqpAl9ErLZdPh8c2Rg_1sPI8ds6"; 
+const supabaseKey =
+  process.env.SUPABASE_SERVICE_ROLE_KEY || "sb_publishable_QCpLkqpAl9ErLZdPh8c2Rg_1sPI8ds6";
 
 if (!supabaseUrl || !supabaseKey) {
   console.error("Missing Supabase credentials in .env.local");
@@ -27,7 +28,9 @@ async function migratePositions() {
   if (fetchError) {
     console.error("❌ Error fetching links:", fetchError.message);
     if (fetchError.message.includes("JWT")) {
-       console.log("💡 Tip: Migration script needs a SERVICE_ROLE_KEY to bypass RLS for bulk updates.");
+      console.log(
+        "💡 Tip: Migration script needs a SERVICE_ROLE_KEY to bypass RLS for bulk updates.",
+      );
     }
     return;
   }

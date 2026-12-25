@@ -1,3 +1,4 @@
+import { Tooltip } from "radix-ui";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import { RegisterServiceWorker } from "@/features/pwa/components/RegisterSW";
@@ -37,15 +38,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${inter.variable} ${geist.variable} ${geistMono.variable} antialiased`}
-      >
+      <body className={`${inter.variable} ${geist.variable} ${geistMono.variable} antialiased`}>
         <ThemeProvider>
           <RegisterServiceWorker />
-          {children}
+          <Tooltip.Provider delayDuration={380} skipDelayDuration={100}>
+            {children}
+          </Tooltip.Provider>
         </ThemeProvider>
       </body>
     </html>
   );
 }
-

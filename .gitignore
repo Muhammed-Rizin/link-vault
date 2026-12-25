@@ -40,7 +40,28 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-package-lock.json
 yarn.lock
 
 REFACTOR_GUIDE.md
+
+# Local tooling and generated reports
+/.netlify/
+/.cache/
+/.turbo/
+/playwright-report/
+/test-results/
+/blob-report/
+.eslintcache
+.prettier-cache
+*.log
+Thumbs.db
+*.swp
+
+# Local scripts and Supabase project files
+/scripts/
+*.local.mjs
+*.local.cjs
+*.local.js
+*.local.ts
+*.local.ps1
+/supabase/

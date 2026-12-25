@@ -1,7 +1,10 @@
 import { EnrichResponse } from "./types";
 import { fetchWithTimeout } from "./utils";
 
-export async function handleYouTube(url: string, youtubeId: string | null): Promise<EnrichResponse | null> {
+export async function handleYouTube(
+  url: string,
+  youtubeId: string | null,
+): Promise<EnrichResponse | null> {
   try {
     const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`;
     const oembedResponse = await fetchWithTimeout(oembedUrl);
@@ -20,7 +23,7 @@ export async function handleYouTube(url: string, youtubeId: string | null): Prom
   } catch {
     // Fallback
   }
-  
+
   if (youtubeId) {
     return {
       title: "YouTube Video",
@@ -32,7 +35,7 @@ export async function handleYouTube(url: string, youtubeId: string | null): Prom
       youtubeId,
     };
   }
-  
+
   return null;
 }
 
@@ -78,7 +81,11 @@ export async function handleTikTok(url: string): Promise<EnrichResponse | null> 
   return null;
 }
 
-export async function handleInstagram(url: string, hostname: string, pathname: string): Promise<EnrichResponse | null> {
+export async function handleInstagram(
+  url: string,
+  hostname: string,
+  pathname: string,
+): Promise<EnrichResponse | null> {
   try {
     const mlUrl = `https://api.microlink.io/?url=${encodeURIComponent(url)}`;
     const mlResponse = await fetchWithTimeout(mlUrl);
@@ -101,8 +108,10 @@ export async function handleInstagram(url: string, hostname: string, pathname: s
 
   if (hostname.includes("instagram.com") || hostname.includes("instagr.am")) {
     const paths = pathname.split("/").filter(Boolean);
-    const isPost = paths[0] === "p" || paths[0] === "reel" || paths[0] === "reels" || paths[0] === "tv";
-    const isProfile = !isPost && paths.length > 0 && !["explore", "reels", "stories", "direct"].includes(paths[0]);
+    const isPost =
+      paths[0] === "p" || paths[0] === "reel" || paths[0] === "reels" || paths[0] === "tv";
+    const isProfile =
+      !isPost && paths.length > 0 && !["explore", "reels", "stories", "direct"].includes(paths[0]);
 
     if (isProfile) {
       return {
@@ -135,7 +144,11 @@ export async function handleInstagram(url: string, hostname: string, pathname: s
   };
 }
 
-export async function handleReddit(url: string, origin: string, pathname: string): Promise<EnrichResponse | null> {
+export async function handleReddit(
+  url: string,
+  origin: string,
+  pathname: string,
+): Promise<EnrichResponse | null> {
   try {
     const jsonUrl = `${origin}${pathname.replace(/\/$/, "")}.json`;
     const jsonResponse = await fetchWithTimeout(jsonUrl);
@@ -169,7 +182,10 @@ export async function handleLinkedIn(pathname: string): Promise<EnrichResponse |
   const paths = pathname.split("/").filter(Boolean);
   if (paths[0] === "in" && paths[1]) {
     return {
-      title: `${paths[1].split("-").map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join(" ")} | LinkedIn`,
+      title: `${paths[1]
+        .split("-")
+        .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
+        .join(" ")} | LinkedIn`,
       description: `View professional profile on LinkedIn.`,
       summary: `LinkedIn Profile`,
       image: null,
@@ -178,7 +194,10 @@ export async function handleLinkedIn(pathname: string): Promise<EnrichResponse |
     };
   } else if (paths[0] === "company" && paths[1]) {
     return {
-      title: `${paths[1].split("-").map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join(" ")} | LinkedIn`,
+      title: `${paths[1]
+        .split("-")
+        .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
+        .join(" ")} | LinkedIn`,
       description: `View company profile on LinkedIn.`,
       summary: `LinkedIn Company Page`,
       image: null,

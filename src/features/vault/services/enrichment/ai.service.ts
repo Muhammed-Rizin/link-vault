@@ -47,20 +47,19 @@ STRICT FORMAT: {"title": "...", "summary": "...", "description": "...", "suggest
 
 Webpage Context:
 ${contextText}`,
-                },
-              ],
-            },
-          ],
-          generationConfig: {
-            temperature: 0.2,
-            topK: 40,
-            topP: 0.95,
-            maxOutputTokens: 1024,
-            responseMimeType: "application/json",
+              },
+            ],
           },
-        }),
-      },
-    );
+        ],
+        generationConfig: {
+          temperature: 0.2,
+          topK: 40,
+          topP: 0.95,
+          maxOutputTokens: 1024,
+          responseMimeType: "application/json",
+        },
+      }),
+    });
 
     if (!response.ok) {
       console.error("Gemini API Error:", await response.text());
@@ -69,14 +68,14 @@ ${contextText}`,
 
     const data = await response.json();
     const resultText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-    
+
     if (resultText) {
       try {
         // Robust JSON extraction
         const jsonMatch = resultText.match(/\{[\s\S]*\}/);
         if (jsonMatch) {
           const parsed = JSON.parse(jsonMatch[0]);
-          
+
           // Normalized mapping to handle model variations
           const title = parsed.title || parsed.heading || parsed.name;
           const description = parsed.description || parsed.desc || parsed.content;
@@ -105,21 +104,39 @@ ${contextText}`,
  * Applies a programmatic safety net to ensure technical links are categorized correctly
  * regardless of AI output.
  */
-export function applyTechnicalSafetyNet(title: string, currentCategory: string, currentSuggestions: string[]): { category: string; suggestions: string[] } {
-  const techKeywords = ["ssh", "workflow", "automation", "devops", "config", "setup", "linux", "terminal", "powershell"];
+export function applyTechnicalSafetyNet(
+  title: string,
+  currentCategory: string,
+  currentSuggestions: string[],
+): { category: string; suggestions: string[] } {
+  const techKeywords = [
+    "ssh",
+    "workflow",
+    "automation",
+    "devops",
+    "config",
+    "setup",
+    "linux",
+    "terminal",
+    "powershell",
+  ];
   const lowerTitle = title.toLowerCase();
-  const hasTech = techKeywords.some(kw => lowerTitle.includes(kw));
+  const hasTech = techKeywords.some((kw) => lowerTitle.includes(kw));
 
   let finalCategory = currentCategory;
   let finalSuggestions = [...currentSuggestions];
 
   if (hasTech && (finalCategory === "Web" || finalCategory === "General")) {
     if (lowerTitle.includes("ssh")) finalCategory = "SSH";
-    else if (lowerTitle.includes("workflow") || lowerTitle.includes("automation")) finalCategory = "Automation";
+    else if (lowerTitle.includes("workflow") || lowerTitle.includes("automation"))
+      finalCategory = "Automation";
     else finalCategory = "DevOps";
-    
+
     // Prepend the smarter category to suggestions
-    finalSuggestions = [finalCategory, ...finalSuggestions.filter((s: string) => s !== finalCategory)];
+    finalSuggestions = [
+      finalCategory,
+      ...finalSuggestions.filter((s: string) => s !== finalCategory),
+    ];
   }
 
   return { category: finalCategory, suggestions: finalSuggestions };

@@ -46,7 +46,9 @@ export function ModernStack() {
                       <h4 className="font-semibold text-foreground text-xs md:text-sm">
                         {item.title}
                       </h4>
-                      <p className="text-muted-foreground text-xs leading-relaxed font-normal mt-0.5">{item.desc}</p>
+                      <p className="text-muted-foreground text-xs leading-relaxed font-normal mt-0.5">
+                        {item.desc}
+                      </p>
                     </div>
                   </div>
                 ))}
@@ -58,7 +60,9 @@ export function ModernStack() {
                   <Layers className="size-8 text-primary" />
                 </div>
                 <h3 className="text-sm font-bold text-foreground mb-1">Production architecture</h3>
-                <p className="text-xs text-muted-foreground font-normal">High performance web intelligence layer.</p>
+                <p className="text-xs text-muted-foreground font-normal">
+                  High performance web intelligence layer.
+                </p>
               </div>
             </div>
           </div>

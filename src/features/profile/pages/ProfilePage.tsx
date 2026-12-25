@@ -1,25 +1,106 @@
 "use client";
 
+import Link from "next/link";
+import { SiteIdentity, siteDomain } from "@/shared/components/ui/SiteIcon";
+import { AccountAvatar } from "@/shared/components/ui/AccountAvatar";
+import { ArrowUpRight, Bookmark, LogOut } from "lucide-react";
 import * as React from "react";
-import { UserCircle, Cpu, ChevronRight } from "lucide-react";
 import { createClient as createSupabaseBrowserClient } from "@/shared/services/supabase/client";
-import { cn } from "@/shared/utils/utils";
-import { motion, AnimatePresence } from "framer-motion";
-import { Sidebar } from "@/shared/components/layout/Sidebar";
-import { Header } from "@/shared/components/layout/Header";
-import { VaultProvider } from "@/features/vault/context/VaultContext";
 import { APIConfiguration } from "../components/APIConfiguration";
 import { useProfileForm } from "../hooks/useProfileForm";
 import { PersonaForm } from "../components/PersonaForm";
 import { LinkedIdentities } from "../components/LinkedIdentities";
-import { ProfileStats } from "../components/ProfileStats";
 
-type ProfileTab = "general" | "apis";
+import { PreviewRepair } from "../components/PreviewRepair";
+import { useVault } from "@/features/vault/context/VaultContext";
+import { ThemeToggle } from "@/shared/components/ui/ThemeToggle";
 
-const tabVariants = {
-  hidden: { opacity: 0, y: 10 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.22, ease: "easeOut" } as const },
-};
+function SignOut() {
+  const { handleLogout, isSigningOut } = useVault();
+  return (
+    <button
+      className="inline-flex shrink-0 items-center gap-1.5 h-9 text-sm text-muted-foreground hover:text-destructive"
+      disabled={isSigningOut}
+      onClick={handleLogout}
+    >
+      <LogOut size={15} /> Sign out
+    </button>
+  );
+}
+
+function ProfileCategories() {
+  const { links: initialLinks, setMobileCategoriesOpen, collapsedSidebar } = useVault();
+  const categories = new Map<string, number>();
+  for (const link of initialLinks) {
+    const name = (link.category ?? "").trim().replace(/\s+/g, " ");
+    if (name) categories.set(name, (categories.get(name) ?? 0) + 1);
+  }
+  const domains = new Map<string, number>();
+  for (const link of initialLinks) {
+    if (!URL.canParse(link.url)) continue;
+    const domain = siteDomain(link.url);
+    if (!domain) continue;
+    domains.set(domain, (domains.get(domain) ?? 0) + 1);
+  }
+  const sortedCategories = [...categories].sort((a, b) => b[1] - a[1]);
+  return (
+    <aside className="min-w-0 border-t md:border-t-0 md:border-l md:pl-7 pt-3">
+      <Link href="/links" className="flex items-center gap-2 text-sm font-medium">
+        <Bookmark size={16} className="text-primary" />
+        Your vault <ArrowUpRight size={16} className="ml-auto" />
+      </Link>
+      <div className="grid grid-cols-2 border-b py-5 mb-4 text-xs text-muted-foreground">
+        {[
+          [initialLinks.length, "Links"],
+          [categories.size, "Categories"],
+        ].map(([count, caption]) => (
+          <div key={caption}>
+            <strong className="block text-2xl font-medium text-foreground tabular-nums">
+              {count}
+            </strong>
+            {caption}
+          </div>
+        ))}
+      </div>
+      <div className={collapsedSidebar ? "" : "lg:hidden"}>
+        <h2 className="text-sm font-semibold mt-5 mb-2">Categories</h2>
+        {!sortedCategories.length && (
+          <p className="text-sm text-muted-foreground">Save a link to create a category.</p>
+        )}
+        <button
+          onClick={() => setMobileCategoriesOpen(true)}
+          className="lg:hidden flex items-center gap-2 h-10 text-sm text-primary"
+        >
+          Find a category <ArrowUpRight size={14} />
+        </button>
+        {sortedCategories.map(([name, count]) => (
+          <Link
+            href={"/links?category=" + encodeURIComponent(name)}
+            key={name}
+            className="flex items-center gap-3 h-10 text-sm hover:text-primary"
+          >
+            <span className="truncate">{name}</span>
+            <span className="ml-auto text-xs tabular-nums text-muted-foreground">{count}</span>
+          </Link>
+        ))}
+      </div>
+      {!collapsedSidebar && domains.size > 0 && (
+        <section className="hidden lg:block">
+          <h2 className="text-sm font-semibold mt-5 mb-2">Most saved sites</h2>
+          {[...domains]
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 6)
+            .map(([domain, count]) => (
+              <div key={domain} className="flex h-9 items-center gap-2 text-sm">
+                <SiteIdentity url={domain} />
+                <span className="ml-auto text-xs text-muted-foreground tabular-nums">{count}</span>
+              </div>
+            ))}
+        </section>
+      )}
+    </aside>
+  );
+}
 
 interface ProfilePageProps {
   userEmail: string;
@@ -27,106 +108,78 @@ interface ProfilePageProps {
 }
 
 export function ProfilePage({ userEmail, userAvatarUrl }: ProfilePageProps) {
-  const [activeTab, setActiveTab] = React.useState<ProfileTab>("general");
   const supabase = React.useMemo(() => createSupabaseBrowserClient(), []);
-  
-  const {
-    formData,
-    setFormData,
-    isSaving,
-    handleSubmit,
-    isConnected
-  } = useProfileForm(supabase);
 
+  const { formData, setFormData, isSaving, feedback, handleSubmit, isConnected } =
+    useProfileForm(supabase);
+
+  const [tab, setTab] = React.useState("Profile");
+  const avatar = formData.avatarUrl || userAvatarUrl;
   return (
-    <VaultProvider initialLinks={[]}>
-      <div className="flex h-screen w-full overflow-hidden bg-background text-foreground">
-        <div className="flex h-full w-full overflow-hidden">
-          <Sidebar userEmail={userEmail} userAvatarUrl={userAvatarUrl} />
-          <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden">
-            <Header />
-            <main className="flex-1 overflow-y-auto px-4 py-5 md:px-6 font-(family-name:--font-geist)">
-              <div className="mb-5 flex items-center justify-between">
-                <div>
-                  <h2 className="text-xl font-bold text-foreground sm:text-2xl tracking-tight">
-                    Account Management
-                  </h2>
-                  <p className="mt-1 text-sm text-muted-foreground font-medium">
-                    Configure your research persona and system integration parameters.
-                  </p>
-                </div>
-              </div>
-
-              <ProfileStats totalLinks={42} totalCategories={8} />
-
-              <div className="flex flex-col gap-8 md:flex-row items-start">
-                <aside className="w-full md:w-64 shrink-0 flex flex-col gap-1">
+    <>
+      <main className="flex-1 overflow-y-auto">
+        <div className="vault-page-enter mx-auto w-full max-w-[1220px] px-5 sm:px-8 xl:px-12 py-6 md:py-10">
+          <div className="flex items-center gap-4 md:gap-6 border-b pb-6">
+            <AccountAvatar
+              email={userEmail}
+              src={avatar}
+              name={formData.fullName}
+              className="size-14 md:size-20 text-xl md:text-2xl"
+            />
+            <div className="flex-1 min-w-0">
+              <h1 className="truncate text-xl sm:text-3xl font-semibold">
+                {formData.fullName || userEmail.split("@")[0]}
+              </h1>
+              <p className="text-sm text-muted-foreground truncate mt-1">{userEmail}</p>
+              {formData.headline && (
+                <p className="hidden sm:block text-sm mt-2 truncate">{formData.headline}</p>
+              )}
+            </div>
+            <SignOut />
+          </div>
+          <div className="grid md:grid-cols-[minmax(0,1fr)_212px] xl:grid-cols-[minmax(0,1fr)_256px] gap-8 xl:gap-14 mt-5">
+            <section className="min-w-0 profile-settings">
+              <div className="flex gap-4 md:gap-5 text-sm border-b mb-6 overflow-x-auto whitespace-nowrap">
+                {["Profile", "Preferences", "API keys"].map((name) => (
                   <button
-                    onClick={() => setActiveTab("general")}
-                    className={cn(
-                      "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition-all group",
-                      activeTab === "general" 
-                        ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20" 
-                        : "text-muted-foreground hover:bg-accent/70 hover:text-accent-foreground"
-                    )}
+                    key={name}
+                    aria-pressed={tab === name}
+                    onClick={() => setTab(name)}
+                    className="h-10 border-b-2 border-transparent text-muted-foreground aria-pressed:border-primary aria-pressed:text-primary aria-pressed:font-medium"
                   >
-                    <UserCircle className="size-4" />
-                    <span>Research Persona</span>
-                    {activeTab === "general" && <ChevronRight className="ml-auto size-3 opacity-50" />}
+                    {name}
                   </button>
-
-                  <button
-                    onClick={() => setActiveTab("apis")}
-                    className={cn(
-                      "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition-all group",
-                      activeTab === "apis" 
-                        ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20" 
-                        : "text-muted-foreground hover:bg-accent/70 hover:text-accent-foreground"
-                    )}
-                  >
-                    <Cpu className="size-4" />
-                    <span>API Intelligence</span>
-                    {activeTab === "apis" && <ChevronRight className="ml-auto size-3 opacity-50" />}
-                  </button>
-                </aside>
-
-                <div className="flex-1 w-full min-w-0 pb-10">
-                  <AnimatePresence mode="wait">
-                    {activeTab === "general" ? (
-                      <motion.div 
-                        key="general"
-                        variants={tabVariants}
-                        initial="hidden"
-                        animate="show"
-                        exit="hidden"
-                        className="space-y-6"
-                      >
-                        <PersonaForm 
-                          formData={formData}
-                          setFormData={setFormData}
-                          isSaving={isSaving}
-                          onSubmit={handleSubmit}
-                        />
-                        <LinkedIdentities isConnected={isConnected} />
-                      </motion.div>
-                    ) : (
-                      <motion.div 
-                        key="apis"
-                        variants={tabVariants}
-                        initial="hidden"
-                        animate="show"
-                        exit="hidden"
-                      >
-                        <APIConfiguration />
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
+                ))}
               </div>
-            </main>
+              {tab === "Profile" && (
+                <PersonaForm
+                  formData={formData}
+                  setFormData={setFormData}
+                  isSaving={isSaving}
+                  onSubmit={handleSubmit}
+                />
+              )}
+              {tab === "Profile" && (
+                <p role="status" className="text-sm text-primary">
+                  {feedback}
+                </p>
+              )}
+              {tab === "Preferences" && (
+                <div className="space-y-7">
+                  <div className="flex flex-wrap gap-3 items-center justify-between">
+                    <h2 className="font-semibold">Appearance</h2>
+                    <ThemeToggle variant="full" className="w-full sm:w-72" />
+                  </div>
+                  <PreviewRepair />
+                  <LinkedIdentities isConnected={isConnected} />
+                </div>
+              )}
+              {tab === "API keys" && <APIConfiguration />}
+            </section>
+            <ProfileCategories />
           </div>
         </div>
-      </div>
-    </VaultProvider>
+      </main>
+    </>
   );
 }

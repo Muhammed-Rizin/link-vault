@@ -16,6 +16,7 @@ export function useAuthForm({ initialMode }: UseAuthFormProps) {
   const [fullName, setFullName] = React.useState("");
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [oauthLoading, setOauthLoading] = React.useState<OAuthProvider | null>(null);
+  const [confirmation, setConfirmation] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const router = useRouter();
   const supabase = React.useMemo(() => createSupabaseClient(), []);
@@ -39,6 +40,7 @@ export function useAuthForm({ initialMode }: UseAuthFormProps) {
   };
 
   const handleToggleMode = () => {
+    setConfirmation(false);
     setCurrentMode((prev) => (prev === "login" ? "signup" : "login"));
     setError(null);
   };
@@ -56,7 +58,7 @@ export function useAuthForm({ initialMode }: UseAuthFormProps) {
         });
 
         if (signInError) throw signInError;
-        
+
         router.push("/links");
         router.refresh();
       } else {
@@ -69,8 +71,8 @@ export function useAuthForm({ initialMode }: UseAuthFormProps) {
         });
 
         if (signUpError) throw signUpError;
-        
-        alert("Check your email for confirmation!");
+
+        setConfirmation(true);
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : "An unexpected error occurred";
@@ -92,6 +94,7 @@ export function useAuthForm({ initialMode }: UseAuthFormProps) {
     oauthLoading,
     error,
     handleOAuth,
+    confirmation,
     handleToggleMode,
     handleSubmit,
   };

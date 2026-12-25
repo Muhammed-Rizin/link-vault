@@ -1,224 +1,131 @@
 "use client";
 
-import * as React from "react";
-import { ChevronLeft, ChevronRight, Folders, LogOut } from "lucide-react";
-import Link from "next/link";
+import { ActionTooltip } from "@/shared/components/ui/ActionTooltip";
+import { useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Button } from "@/shared/components/ui/button";
-import { cn } from "@/shared/utils/utils";
+import { Bookmark, Folder, PanelLeft, Plus, Search, Library, FolderOpen } from "lucide-react";
+import { Dialog, DialogContent, DialogTitle } from "@/shared/components/ui/dialog";
 import { useVault } from "@/features/vault/context/VaultContext";
-import { sortCategories } from "@/features/vault/services/category.service";
-import { ThemeToggle } from "@/shared/components/ui/ThemeToggle";
 
+export type Account = { userEmail: string; userAvatarUrl: string | null };
 
-interface SidebarProps {
-  userEmail: string;
-  userAvatarUrl: string | null;
-}
-
-function getInitials(email: string) {
-  const local = email.split("@")[0] || "U";
-  return local.slice(0, 2).toUpperCase();
-}
-
-export function Sidebar({ userEmail, userAvatarUrl }: SidebarProps) {
-  const {
-    collapsedSidebar: collapsed,
-    setCollapsedSidebar: setCollapsed,
-    categories,
-    activeCategory,
-    setActiveCategory,
-    handleLogout,
-    isSigningOut,
-    links,
-  } = useVault();
-
-  const pathname = usePathname();
-  const isProfile = pathname.startsWith("/profile");
-
-  const countsByCategory = React.useMemo(() => {
-    return categories.reduce<Record<string, number>>((acc, category) => {
-      acc[category] =
-        category === "All"
-          ? links.length
-          : links.filter((link) => link.category === category).length;
-      return acc;
-    }, {});
-  }, [categories, links]);
-
-  const sortedCategories = React.useMemo(() => {
-    return sortCategories(categories);
-  }, [categories]);
-
+function Categories({ mobile = false }: { mobile?: boolean }) {
+  const vault = useVault();
+  const profile = usePathname() === "/profile";
+  const [filter, setFilter] = useState("");
+  const current = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    if (!filter) current.current?.scrollIntoView({ block: "nearest" });
+  }, [filter, vault.activeCategory]);
+  const counts = new Map<string, number>();
+  for (const link of vault.links) {
+    const name = (link.category ?? "").trim().replace(/\s+/g, " ");
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  function row(name: string) {
+    const active = !profile && vault.activeCategory === name;
+    const Icon = name === "All" ? Library : active ? FolderOpen : Folder;
+    return (
+      <button
+        key={name}
+        ref={active ? current : undefined}
+        aria-current={active}
+        title={name}
+        onClick={() => vault.setActiveCategory(name)}
+        className="vault-category flex w-full items-center gap-3 px-3 h-11 lg:h-9 rounded-md text-sm hover:bg-muted aria-[current=true]:bg-accent aria-[current=true]:text-primary aria-[current=true]:font-medium"
+      >
+        <Icon size={16} className="shrink-0" />
+        <span className="truncate">{name === "All" ? "All links" : name}</span>
+        <span className="ml-auto text-xs tabular-nums text-muted-foreground">
+          {name === "All" ? vault.links.length : counts.get(name)}
+        </span>
+      </button>
+    );
+  }
+  const matches = vault.categories.filter(
+    (c) => c !== "All" && c.toLowerCase().includes(filter.trim().toLowerCase()),
+  );
   return (
-    <aside
-      className={cn(
-        "hidden shrink-0 overflow-hidden border-r border-sidebar-border bg-sidebar/95 backdrop-blur-xl transition-[width] duration-300 md:flex md:flex-col",
-        collapsed ? "w-[4.5rem]" : "w-72",
-      )}
-    >
-      <div className="flex h-16 items-center justify-between border-b border-sidebar-border px-4">
-        <div className={cn("flex items-center gap-3", collapsed && "justify-center")}>
-          <div className="grid size-9 place-items-center rounded-lg border border-primary/30 bg-primary/10 text-primary shadow-sm">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icon.svg" alt="Link Vault" className="size-4.5" />
-          </div>
-          {!collapsed && (
-            <span className="truncate text-base font-bold tracking-tight text-foreground">
+    <>
+      <div className="flex items-center gap-2 px-3 mx-1 rounded-lg bg-muted/60 text-muted-foreground focus-within:bg-card focus-within:text-foreground">
+        <Search size={15} className="shrink-0" />
+        <input
+          type="search"
+          aria-label="Find a category"
+          placeholder="Find a category"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+          className="min-w-0 h-10 lg:h-9 lg:text-sm flex-1 bg-transparent focus-visible:outline-none text-foreground placeholder:text-muted-foreground"
+        />
+      </div>
+      <div className="pt-2">{row("All")}</div>
+      {/* <p className="px-3 mt-3 mb-1 text-[13px] font-medium text-muted-foreground">
+        Categories
+      </p> */}
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain no-scrollbar space-y-1">
+        {matches.map(row)}
+        {!matches.length && (
+          <p className="p-3 text-sm text-muted-foreground">
+            {filter ? "No matching categories" : "Save a link to create a category"}
+          </p>
+        )}
+      </div>
+      {/* <button
+        className="flex items-center gap-2 h-10 shrink-0 px-2 border-t text-sm font-medium text-muted-foreground hover:text-primary"
+        onClick={() => {
+          vault.setMobileCategoriesOpen(false);
+          vault.openCreateForm();
+        }}
+      >
+        <Plus size={15} />
+        New category
+      </button> */}
+      {/* {mobile && (
+        <p className="text-xs text-muted-foreground">
+          Edit a link to move it. Empty categories disappear automatically.
+        </p>
+      )} */}
+    </>
+  );
+}
+
+export function Sidebar(props: Account) {
+  const { collapsedSidebar, setCollapsedSidebar, mobileCategoriesOpen, setMobileCategoriesOpen } =
+    useVault();
+  return (
+    <>
+      <aside
+        aria-label={props.userEmail}
+        className={`vault-sidebar hidden lg:flex flex-col gap-2 border-r bg-card/50 shrink-0 px-3 pb-3 ${collapsedSidebar ? "w-14" : "w-[244px]"}`}
+      >
+        <div className="flex items-center justify-between h-14 px-1 shrink-0">
+          {!collapsedSidebar && (
+            <span className="flex items-center gap-2 font-semibold">
+              <Bookmark className="size-5 fill-primary text-primary" />
               Link Vault
             </span>
           )}
-        </div>
-        <Button
-          size="icon-xs"
-          variant="ghost"
-          onClick={() => setCollapsed(!collapsed)}
-          className="rounded-lg text-muted-foreground hover:bg-accent"
-        >
-          {collapsed ? <ChevronRight className="size-4" /> : <ChevronLeft className="size-4" />}
-        </Button>
-      </div>
-
-      <div className="flex flex-1 flex-col overflow-hidden">
-        <div className="px-3 py-3 border-b border-sidebar-border/50">
-          <Link
-            href="/"
-            className={cn(
-              "flex h-10 items-center gap-3 rounded-lg border border-transparent px-3 text-sm font-semibold transition-all",
-              !isProfile
-                ? "border-primary/20 bg-primary/10 text-primary shadow-sm"
-                : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
-              collapsed && "justify-center px-1",
-            )}
-          >
-            <Folders className="size-4 shrink-0" />
-            {!collapsed && <span className="truncate">All Vault Items</span>}
-          </Link>
-        </div>
-
-        <div className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-3">
-          {!collapsed && (
-            <p className="px-2 pb-1.5 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-              Categories
-            </p>
-          )}
-          {sortedCategories.map((category) => {
-            const active = !isProfile && category === activeCategory;
-            return (
-              <button
-                key={category}
-                type="button"
-                onClick={() => {
-                  if (isProfile) {
-                    window.location.href = "/";
-                    setTimeout(() => setActiveCategory(category), 100);
-                  } else {
-                    setActiveCategory(category);
-                  }
-                }}
-                className={cn(
-                  "flex h-9.5 items-center gap-3 rounded-lg border border-transparent px-3 text-xs font-semibold transition-all",
-                  active
-                    ? "bg-primary text-primary-foreground font-bold shadow-md shadow-primary/20"
-                    : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
-                  collapsed && "justify-center px-1",
-                )}
-              >
-                <Folders className={cn("size-4 shrink-0", active ? "opacity-100" : "opacity-60")} />
-                {!collapsed && (
-                  <>
-                    <span className="truncate">{category}</span>
-                    <span
-                      className={cn(
-                        "ml-auto text-[11px] font-bold px-2 py-0.5 rounded-full",
-                        active
-                          ? "bg-primary-foreground/20 text-primary-foreground"
-                          : "bg-muted text-muted-foreground",
-                      )}
-                    >
-                      {countsByCategory[category] ?? 0}
-                    </span>
-                  </>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="border-t border-sidebar-border p-3 space-y-2">
-        {!collapsed ? (
-          <ThemeToggle variant="full" />
-        ) : (
-          <div className="flex justify-center">
-            <ThemeToggle variant="icon" />
-          </div>
-        )}
-
-        <div
-          className={cn(
-            "rounded-2xl border border-border/80 bg-card/60 p-3 shadow-sm",
-            collapsed && "px-1.5",
-          )}
-        >
-          <Link
-            href="/profile"
-            className={cn(
-              "flex items-center gap-3 rounded-lg transition-all duration-200 group",
-              collapsed && "justify-center",
-            )}
-          >
-            {userAvatarUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={userAvatarUrl}
-                alt=""
-                className="size-8.5 rounded-full border border-border/80 object-cover group-hover:ring-2 group-hover:ring-primary/40"
-              />
-            ) : (
-              <div className="grid size-8.5 place-items-center rounded-full border border-primary/20 bg-primary/10 text-xs font-bold text-primary transition-colors">
-                {getInitials(userEmail)}
-              </div>
-            )}
-            {!collapsed && (
-              <div className="min-w-0">
-                <p className="truncate text-xs font-bold text-foreground group-hover:text-primary transition-colors">
-                  {userEmail}
-                </p>
-                <p className="text-[10px] font-semibold text-muted-foreground">My Account</p>
-              </div>
-            )}
-          </Link>
-
-          {!collapsed && (
-            <div className="mt-3 pt-2.5 border-t border-sidebar-border/50">
-              <Button
-                type="button"
-                variant="ghost"
-                size="xs"
-                onClick={handleLogout}
-                disabled={isSigningOut}
-                className="h-8 gap-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 justify-start px-2 w-full transition-colors rounded-lg font-semibold text-xs"
-              >
-                <LogOut className="size-3.5" />
-                <span>{isSigningOut ? "Signing out..." : "Logout"}</span>
-              </Button>
-            </div>
-          )}
-          {collapsed && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-xs"
-              onClick={handleLogout}
-              disabled={isSigningOut}
-              className="mt-2 w-full h-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors rounded-lg"
+          <ActionTooltip>
+            <button
+              className="grid size-8 place-items-center rounded-md hover:bg-muted text-muted-foreground hover:text-foreground"
+              aria-label="Toggle sidebar"
+              onClick={() => setCollapsedSidebar(!collapsedSidebar)}
             >
-              <LogOut className="size-3.5" />
-            </Button>
-          )}
+              <PanelLeft size={18} />
+            </button>
+          </ActionTooltip>
         </div>
-      </div>
-    </aside>
+        {!collapsedSidebar && <Categories />}
+      </aside>
+      <Dialog open={mobileCategoriesOpen} onOpenChange={setMobileCategoriesOpen}>
+        <DialogContent
+          aria-describedby={undefined}
+          className="vault-sheet top-auto bottom-0 translate-y-0 max-w-full h-[80dvh] flex flex-col gap-2 rounded-b-none p-4 pb-[max(16px,env(safe-area-inset-bottom))]"
+        >
+          <DialogTitle className="py-2">Categories</DialogTitle>
+          <Categories mobile />
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

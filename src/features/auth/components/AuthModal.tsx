@@ -17,8 +17,8 @@ export function AuthModal({ isOpen, onOpenChange, defaultMode = "login" }: AuthM
       onClose={() => onOpenChange(false)}
       maxWidth="md"
       showCloseButton={false}
-      bodyClassName="p-0 border-none bg-transparent overflow-hidden"
-      className="p-0 border-none bg-transparent shadow-none"
+      bodyClassName="p-0 border-none bg-transparent overflow-y-auto max-h-[90dvh]"
+      className="p-0 border-none bg-transparent shadow-none max-h-[90dvh]"
     >
       <AuthForm mode={defaultMode} onCancel={() => onOpenChange(false)} />
     </Modal>

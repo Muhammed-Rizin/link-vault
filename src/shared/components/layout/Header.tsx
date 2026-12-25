@@ -1,173 +1,138 @@
 "use client";
 
-import * as React from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Command, LayoutGrid, List, Menu, Plus, Search, X } from "lucide-react";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
-import { cn } from "@/shared/utils/utils";
+import { ActionTooltip } from "@/shared/components/ui/ActionTooltip";
+import { useEffect, useRef } from "react";
+import { LayoutGrid, List, Plus, Search, ChevronDown, Folders } from "lucide-react";
+
+import { usePathname, useRouter } from "next/navigation";
+import Link from "next/link";
+import { AccountAvatar } from "../ui/AccountAvatar";
+import type { Account } from "./Sidebar";
 import { useVault } from "@/features/vault/context/VaultContext";
 import { ThemeToggle } from "@/shared/components/ui/ThemeToggle";
 
-
-export function Header() {
+export function Header({ userEmail, userAvatarUrl, name }: Account & { name?: string }) {
   const {
-    mobileCategoriesOpen,
     setMobileCategoriesOpen,
-    searchQuery: query,
-    setSearchQuery: setQuery,
-    openCreateForm: openCreate,
-    categories,
+    searchQuery,
+    setSearchQuery,
+    openCreateForm,
     activeCategory,
-    setActiveCategory,
     viewMode,
     setViewMode,
   } = useVault();
-
-  const searchRef = React.useRef<HTMLInputElement>(null);
-
-  React.useEffect(() => {
-    const isTypingTarget = (target: EventTarget | null) => {
-      const element = target as HTMLElement | null;
-      if (!element) return false;
-      const tagName = element.tagName;
-      return (
-        element.isContentEditable ||
-        tagName === "INPUT" ||
-        tagName === "TEXTAREA" ||
-        tagName === "SELECT"
-      );
-    };
-
-    const handler = (event: KeyboardEvent) => {
-      if (isTypingTarget(event.target)) return;
-
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        searchRef.current?.focus();
-        return;
+  const router = useRouter();
+  const profile = usePathname() === "/profile";
+  const categories = () => setMobileCategoriesOpen(true);
+  const searchRef = useRef<HTMLInputElement>(null);
+  function search() {
+    if (profile) router.push("/links?search=1");
+    else searchRef.current?.focus();
+  }
+  useEffect(() => {
+    if (!profile && new URLSearchParams(location.search).has("search")) searchRef.current?.focus();
+  }, [profile]);
+  useEffect(() => {
+    function shortcut(e: KeyboardEvent) {
+      if (!(e.ctrlKey || e.metaKey) || document.querySelector('[role="dialog"]')) return;
+      if (e.key === "k") {
+        e.preventDefault();
+        if (profile) router.push("/links?search=1");
+        else searchRef.current?.focus();
       }
-
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "n") {
-        event.preventDefault();
-        openCreate();
+      if (e.key === "n") {
+        e.preventDefault();
+        openCreateForm();
       }
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [openCreate]);
-
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, [openCreateForm, profile, router]);
   return (
-    <header className="sticky top-0 z-20 border-b border-border/80 bg-background/80 px-4 py-3 backdrop-blur-xl md:px-6">
-      <div className="flex items-center gap-3">
-        <Button
-          size="icon-sm"
-          variant="outline"
-          className="md:hidden"
-          aria-label={mobileCategoriesOpen ? "Close categories" : "Open categories"}
-          onClick={() => setMobileCategoriesOpen(!mobileCategoriesOpen)}
+    <>
+      <header className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b bg-card px-3 lg:px-6 py-2 shrink-0">
+        <button
+          className="flex flex-1 items-center gap-1 min-w-0 text-base font-semibold lg:hidden"
+          onClick={categories}
         >
-          {mobileCategoriesOpen ? <X className="size-4" /> : <Menu className="size-4" />}
-        </Button>
-
-        <div className="relative flex-1 max-w-2xl">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            ref={searchRef}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="h-10 pl-10 pr-16 bg-card/60 border-border/80 focus-visible:ring-primary/40 rounded-xl"
-            placeholder="Search links, source URLs, or summaries..."
-          />
-          <div className="pointer-events-none absolute top-1/2 right-2.5 flex -translate-y-1/2 items-center gap-1 rounded-lg border border-border/80 bg-background/80 px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground">
-            <Command className="size-3" />
-            <span>K</span>
-          </div>
-        </div>
-
-        {/* View Switcher Toggle */}
-        <div className="hidden sm:flex items-center rounded-xl border border-border/80 bg-card/60 p-1">
-          <Button
-            size="icon-xs"
-            variant="ghost"
-            onClick={() => setViewMode("grid")}
-            aria-label="Grid view"
-            title="Grid View"
-            className={cn(
-              "rounded-lg transition-all",
-              viewMode === "grid"
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground",
-            )}
+          <span className="truncate">
+            {profile ? "Categories" : activeCategory === "All" ? "All links" : activeCategory}
+          </span>
+          <ChevronDown size={16} className="shrink-0" />
+        </button>
+        {profile ? (
+          <Link
+            href="/links"
+            className="hidden lg:block text-sm text-muted-foreground hover:text-primary"
           >
-            <LayoutGrid className="size-3.5" />
-          </Button>
-          <Button
-            size="icon-xs"
-            variant="ghost"
-            onClick={() => setViewMode("list")}
-            aria-label="List view"
-            title="List View"
-            className={cn(
-              "rounded-lg transition-all",
-              viewMode === "list"
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            <List className="size-3.5" />
-          </Button>
-        </div>
-
-        {/* Theme Toggle Button */}
-        <ThemeToggle />
-
-        <Button
-          size="sm"
-          onClick={() => openCreate()}
-          className="shrink-0 font-bold bg-primary text-primary-foreground hover:bg-primary/90 shadow-md shadow-primary/20 rounded-lg px-4"
-        >
-          <Plus className="size-4" />
-          <span className="hidden sm:inline">Add Link</span>
-        </Button>
-
-      </div>
-
-      <AnimatePresence>
-        {mobileCategoriesOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="overflow-hidden"
-          >
-            <div className="mt-3 md:hidden">
-              <div className="no-scrollbar flex overflow-x-auto scroll-smooth py-1 focus-visible:outline-none">
-                <div className="flex gap-2 px-1">
-                  {categories.map((category) => (
-                    <Button
-                      key={category}
-                      size="sm"
-                      variant={category === activeCategory ? "default" : "ghost"}
-                      className={cn(
-                        "h-8 shrink-0 rounded-full px-4 text-xs font-semibold whitespace-nowrap transition-all",
-                        category === activeCategory
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground",
-                      )}
-                      onClick={() => {
-                        setActiveCategory(category);
-                      }}
-                    >
-                      {category}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </motion.div>
+            Back to links
+          </Link>
+        ) : (
+          <label className="relative min-w-0 flex-1 max-lg:order-last max-lg:basis-full max-lg:flex-none">
+            <Search
+              size={15}
+              className="pointer-events-none absolute left-2.5 top-[10px] text-muted-foreground"
+            />
+            <input
+              ref={searchRef}
+              type="search"
+              aria-label="Search links"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search links"
+              className="h-9 w-full lg:max-w-md rounded-md pl-9 pr-3 bg-muted/50 lg:text-sm"
+            />
+          </label>
         )}
-      </AnimatePresence>
-    </header>
+        <div className="ml-auto flex shrink-0 items-center gap-1">
+          {!profile && (
+            <ActionTooltip>
+              <button
+                className="size-9 grid place-items-center rounded-md hover:bg-muted"
+                aria-label={viewMode === "list" ? "Grid view" : "List view"}
+                onClick={() => setViewMode(viewMode === "list" ? "grid" : "list")}
+              >
+                {viewMode === "list" ? (
+                  <LayoutGrid className="vault-confirm" size={16} />
+                ) : (
+                  <List className="vault-confirm" size={16} />
+                )}
+              </button>
+            </ActionTooltip>
+          )}
+          <ThemeToggle />
+          <ActionTooltip>
+            <Link
+              href="/profile"
+              prefetch={false}
+              aria-label="Profile"
+              className="grid size-9 place-items-center rounded-full text-sm font-medium text-primary"
+            >
+              <AccountAvatar
+                src={userAvatarUrl}
+                name={name}
+                email={userEmail}
+                className="size-8 text-xs"
+              />
+            </Link>
+          </ActionTooltip>
+        </div>
+      </header>
+
+      <nav className="lg:hidden order-last flex shrink-0 justify-around border-t bg-card pt-1 pb-[max(4px,env(safe-area-inset-bottom))] [&>button]:grid [&>button]:place-items-center [&>button]:h-11 [&>button]:min-w-16 [&>button>svg]:size-4 text-[11px]">
+        <button onClick={categories}>
+          <Folders />
+          Categories
+        </button>
+        <button onClick={search}>
+          <Search />
+          Search
+        </button>
+        <button className="text-primary" onClick={() => openCreateForm()}>
+          <Plus />
+          Save
+        </button>
+      </nav>
+    </>
   );
 }

@@ -32,8 +32,8 @@ export function Features() {
             Intelligence by default.
           </h2>
           <p className="mx-auto max-w-xl text-muted-foreground text-sm md:text-base font-normal">
-            Don&apos;t just bookmark. Understand. LinkVault uses AI to categorize and summarize
-            your research automatically.
+            Don&apos;t just bookmark. Understand. LinkVault uses AI to categorize and summarize your
+            research automatically.
           </p>
         </motion.div>
 
@@ -54,9 +54,12 @@ export function Features() {
                 <div className="mb-5 inline-flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground font-bold shadow-md">
                   <Zap className="size-5" />
                 </div>
-                <h3 className="mb-3 text-xl font-bold tracking-tight text-foreground">AI auto-enrichment</h3>
+                <h3 className="mb-3 text-xl font-bold tracking-tight text-foreground">
+                  AI auto-enrichment
+                </h3>
                 <p className="max-w-md text-muted-foreground text-xs md:text-sm leading-relaxed font-normal">
-                  Paste any URL and watch as Gemini AI automatically extracts web metadata, generates concise key summaries, and suggests category tags.
+                  Paste any URL and watch as Gemini AI automatically extracts web metadata,
+                  generates concise key summaries, and suggests category tags.
                 </p>
               </div>
               <div className="mt-6 overflow-hidden rounded-xl border border-border/80 bg-background/80 p-4 shadow-sm">
@@ -88,9 +91,12 @@ export function Features() {
             <div className="mb-5 inline-flex size-11 items-center justify-center rounded-xl bg-muted text-foreground font-bold border border-border/60">
               <Layout className="size-5" />
             </div>
-            <h3 className="mb-2 text-lg font-bold tracking-tight text-foreground">Dynamic view modes</h3>
+            <h3 className="mb-2 text-lg font-bold tracking-tight text-foreground">
+              Dynamic view modes
+            </h3>
             <p className="text-muted-foreground leading-relaxed text-xs">
-              Switch effortlessly between Rich Grid View and Compact List View. Organize items with drag-and-drop priority sorting.
+              Switch effortlessly between Rich Grid View and Compact List View. Organize items with
+              drag-and-drop priority sorting.
             </p>
           </motion.div>
 
@@ -102,9 +108,12 @@ export function Features() {
             <div className="mb-5 inline-flex size-11 items-center justify-center rounded-xl bg-muted text-foreground font-bold border border-border/60">
               <Smartphone className="size-5" />
             </div>
-            <h3 className="mb-2 text-lg font-bold tracking-tight text-foreground">Native PWA support</h3>
+            <h3 className="mb-2 text-lg font-bold tracking-tight text-foreground">
+              Native PWA support
+            </h3>
             <p className="text-muted-foreground leading-relaxed text-xs">
-              Add Link Vault to your home screen or desktop. Instant offline access, pull-to-refresh, and lightning fast navigation.
+              Add Link Vault to your home screen or desktop. Instant offline access,
+              pull-to-refresh, and lightning fast navigation.
             </p>
           </motion.div>
 
@@ -117,7 +126,9 @@ export function Features() {
               <div className="mb-5 inline-flex size-11 items-center justify-center rounded-xl bg-muted text-foreground font-bold border border-border/60">
                 <Command className="size-5" />
               </div>
-              <h3 className="mb-2 text-lg font-bold tracking-tight text-foreground">Keyboard shortcuts</h3>
+              <h3 className="mb-2 text-lg font-bold tracking-tight text-foreground">
+                Keyboard shortcuts
+              </h3>
               <p className="text-muted-foreground leading-relaxed text-xs">
                 Built for speed. Press{" "}
                 <kbd className="bg-muted px-1.5 py-0.5 rounded-md border border-border/80 inline-flex mx-0.5 text-[10px] font-mono text-foreground font-bold">
@@ -133,7 +144,9 @@ export function Features() {
             <div className="flex-1 rounded-xl bg-background border border-border/80 p-4 font-mono text-xs text-muted-foreground shadow-inner">
               <div className="mb-2 flex gap-2">
                 <span className="text-primary font-bold">$</span>
-                <span className="typing-cursor text-foreground font-semibold">vault search &quot;nextjs&quot;</span>
+                <span className="typing-cursor text-foreground font-semibold">
+                  vault search &quot;nextjs&quot;
+                </span>
               </div>
               <div className="space-y-1 opacity-80 text-[11px]">
                 <div>&gt; Found 12 research links</div>
